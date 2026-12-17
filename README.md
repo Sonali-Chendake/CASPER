@@ -319,7 +319,6 @@ If you use this codebase or research artifacts, please cite the repository via [
 ```bibtex
 @misc{casper2026sdp,
   title  = {CASPER: Cosine-Adaptive Synthetic sampling with PERpendicular exploration},
-  author = {Chendake, Sonali},
   year   = {2026},
   url    = {https://github.com/Sonali-Chendake/CASPER},
   note   = {Senior Design Project research codebase and manuscript (unpublished)}
