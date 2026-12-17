@@ -1,0 +1,145 @@
+#,Parameter_Code,Parameter_Name,Raw_Value,Target_Threshold,Verdict,Dataset
+1,P01_EPV,Sample Size Sufficiency (EPV),0.15,>= 20 (Warn: 10-20),FAIL,CarDD
+2,P02_MISSING,Max Missing Percentage (%),0.0,< 5.0% (Warn: 5-30%),PASS,CarDD
+3,P03_MCAR,Little's MCAR Test (p-value),1.0,> 0.05 (MCAR Valid),PASS,CarDD
+4,P04_KURT,Max Excess Kurtosis (|gamma2|),25.61,<= 3.0 (Warn: 3-10),FAIL,CarDD
+5,P05_VIF,Max Variance Inflation Factor (VIF),2.12,<= 5.0 (Warn: 5-10),PASS,CarDD
+6,P06_COND_NUM,Matrix Condition Number (kappa),315.27,<= 10.0 (Warn: 10-30),FAIL,CarDD
+7,P07_IMBALANCE,Minority-Class Share,0.1304,>= 0.30 (Warn: 0.1-0.3),WARN,CarDD
+8,P08_SIGNAL,Best Single-Component AUC,0.915,>= 0.70 (Signal Found),PASS,CarDD
+9,P09_SEPARABLE,k-NN Error / Base Error Ratio,0.333,<= 0.60 (Separable),PASS,CarDD
+10,P10_LABEL_NOISE,Label Noise Rate (% Flagged),1.57,< 5.0% (Clean Labels),PASS,CarDD
+11,P11_LEAKAGE,Target Leakage Score,0.915,< 0.90 (No Leakage),WARN,CarDD
+12,P12_NULL_TEST,Null (Shuffled-y) Permutation AUC,0.551,0.50 +/- 0.03 (Chance),FAIL,CarDD
+13,P13_OVERFIT_GAP,Train-Valid Overfitting Gap,0.03,<= 0.05 (Generalizable),PASS,CarDD
+14,P14_AUTOCORR,Median Lag-1 Autocorrelation,0.05,< 0.20 (Independent),PASS,CarDD
+15,P15_PSI,Population Stability Index (PSI),0.0981,< 0.10 (High Stability),PASS,CarDD
+16,P16_ADV_AUC,Adversarial Validation AUC,0.637,<= 0.55 (Indistinguishable),WARN,CarDD
+1,P01_EPV,Sample Size Sufficiency (EPV),0.65,>= 20 (Warn: 10-20),FAIL,EuroSAT_RGB
+2,P02_MISSING,Max Missing Percentage (%),0.0,< 5.0% (Warn: 5-30%),PASS,EuroSAT_RGB
+3,P03_MCAR,Little's MCAR Test (p-value),1.0,> 0.05 (MCAR Valid),PASS,EuroSAT_RGB
+4,P04_KURT,Max Excess Kurtosis (|gamma2|),3.58,<= 3.0 (Warn: 3-10),WARN,EuroSAT_RGB
+5,P05_VIF,Max Variance Inflation Factor (VIF),6.25,<= 5.0 (Warn: 5-10),WARN,EuroSAT_RGB
+6,P06_COND_NUM,Matrix Condition Number (kappa),29269654.0,<= 10.0 (Warn: 10-30),FAIL,EuroSAT_RGB
+7,P07_IMBALANCE,Minority-Class Share,0.1111,>= 0.30 (Warn: 0.1-0.3),WARN,EuroSAT_RGB
+8,P08_SIGNAL,Best Single-Component AUC,0.997,>= 0.70 (Signal Found),PASS,EuroSAT_RGB
+9,P09_SEPARABLE,k-NN Error / Base Error Ratio,0.004,<= 0.60 (Separable),PASS,EuroSAT_RGB
+10,P10_LABEL_NOISE,Label Noise Rate (% Flagged),0.04,< 5.0% (Clean Labels),PASS,EuroSAT_RGB
+11,P11_LEAKAGE,Target Leakage Score,0.997,< 0.90 (No Leakage),FAIL,EuroSAT_RGB
+12,P12_NULL_TEST,Null (Shuffled-y) Permutation AUC,0.496,0.50 +/- 0.03 (Chance),PASS,EuroSAT_RGB
+13,P13_OVERFIT_GAP,Train-Valid Overfitting Gap,0.003,<= 0.05 (Generalizable),PASS,EuroSAT_RGB
+14,P14_AUTOCORR,Median Lag-1 Autocorrelation,0.068,< 0.20 (Independent),PASS,EuroSAT_RGB
+15,P15_PSI,Population Stability Index (PSI),0.0532,< 0.10 (High Stability),PASS,EuroSAT_RGB
+16,P16_ADV_AUC,Adversarial Validation AUC,0.628,<= 0.55 (Indistinguishable),WARN,EuroSAT_RGB
+1,P01_EPV,Sample Size Sufficiency (EPV),0.26,>= 20 (Warn: 10-20),FAIL,CIFAR10
+2,P02_MISSING,Max Missing Percentage (%),0.0,< 5.0% (Warn: 5-30%),PASS,CIFAR10
+3,P03_MCAR,Little's MCAR Test (p-value),1.0,> 0.05 (MCAR Valid),PASS,CIFAR10
+4,P04_KURT,Max Excess Kurtosis (|gamma2|),1.49,<= 3.0 (Warn: 3-10),PASS,CIFAR10
+5,P05_VIF,Max Variance Inflation Factor (VIF),2.3,<= 5.0 (Warn: 5-10),PASS,CIFAR10
+6,P06_COND_NUM,Matrix Condition Number (kappa),28189340.0,<= 10.0 (Warn: 10-30),FAIL,CIFAR10
+7,P07_IMBALANCE,Minority-Class Share,0.0625,>= 0.30 (Warn: 0.1-0.3),FAIL,CIFAR10
+8,P08_SIGNAL,Best Single-Component AUC,0.97,>= 0.70 (Signal Found),PASS,CIFAR10
+9,P09_SEPARABLE,k-NN Error / Base Error Ratio,0.05,<= 0.60 (Separable),PASS,CIFAR10
+10,P10_LABEL_NOISE,Label Noise Rate (% Flagged),0.19,< 5.0% (Clean Labels),PASS,CIFAR10
+11,P11_LEAKAGE,Target Leakage Score,0.97,< 0.90 (No Leakage),FAIL,CIFAR10
+12,P12_NULL_TEST,Null (Shuffled-y) Permutation AUC,0.548,0.50 +/- 0.03 (Chance),FAIL,CIFAR10
+13,P13_OVERFIT_GAP,Train-Valid Overfitting Gap,0.008,<= 0.05 (Generalizable),PASS,CIFAR10
+14,P14_AUTOCORR,Median Lag-1 Autocorrelation,0.035,< 0.20 (Independent),PASS,CIFAR10
+15,P15_PSI,Population Stability Index (PSI),0.0276,< 0.10 (High Stability),PASS,CIFAR10
+16,P16_ADV_AUC,Adversarial Validation AUC,0.537,<= 0.55 (Indistinguishable),PASS,CIFAR10
+1,P01_EPV,Sample Size Sufficiency (EPV),0.16,>= 20 (Warn: 10-20),FAIL,GTSRB
+2,P02_MISSING,Max Missing Percentage (%),0.0,< 5.0% (Warn: 5-30%),PASS,GTSRB
+3,P03_MCAR,Little's MCAR Test (p-value),1.0,> 0.05 (MCAR Valid),PASS,GTSRB
+4,P04_KURT,Max Excess Kurtosis (|gamma2|),1.74,<= 3.0 (Warn: 3-10),PASS,GTSRB
+5,P05_VIF,Max Variance Inflation Factor (VIF),2.85,<= 5.0 (Warn: 5-10),PASS,GTSRB
+6,P06_COND_NUM,Matrix Condition Number (kappa),23316298.0,<= 10.0 (Warn: 10-30),FAIL,GTSRB
+7,P07_IMBALANCE,Minority-Class Share,0.031,>= 0.30 (Warn: 0.1-0.3),FAIL,GTSRB
+8,P08_SIGNAL,Best Single-Component AUC,0.825,>= 0.70 (Signal Found),PASS,GTSRB
+9,P09_SEPARABLE,k-NN Error / Base Error Ratio,0.066,<= 0.60 (Separable),PASS,GTSRB
+10,P10_LABEL_NOISE,Label Noise Rate (% Flagged),3.31,< 5.0% (Clean Labels),PASS,GTSRB
+11,P11_LEAKAGE,Target Leakage Score,0.825,< 0.90 (No Leakage),PASS,GTSRB
+12,P12_NULL_TEST,Null (Shuffled-y) Permutation AUC,0.486,0.50 +/- 0.03 (Chance),PASS,GTSRB
+13,P13_OVERFIT_GAP,Train-Valid Overfitting Gap,0.087,<= 0.05 (Generalizable),WARN,GTSRB
+14,P14_AUTOCORR,Median Lag-1 Autocorrelation,0.054,< 0.20 (Independent),PASS,GTSRB
+15,P15_PSI,Population Stability Index (PSI),0.0599,< 0.10 (High Stability),PASS,GTSRB
+16,P16_ADV_AUC,Adversarial Validation AUC,0.892,<= 0.55 (Indistinguishable),FAIL,GTSRB
+1,P01_EPV,Sample Size Sufficiency (EPV),0.31,>= 20 (Warn: 10-20),FAIL,Caltech101
+2,P02_MISSING,Max Missing Percentage (%),0.0,< 5.0% (Warn: 5-30%),PASS,Caltech101
+3,P03_MCAR,Little's MCAR Test (p-value),1.0,> 0.05 (MCAR Valid),PASS,Caltech101
+4,P04_KURT,Max Excess Kurtosis (|gamma2|),1.99,<= 3.0 (Warn: 3-10),PASS,Caltech101
+5,P05_VIF,Max Variance Inflation Factor (VIF),7.6,<= 5.0 (Warn: 5-10),WARN,Caltech101
+6,P06_COND_NUM,Matrix Condition Number (kappa),39907040.0,<= 10.0 (Warn: 10-30),FAIL,Caltech101
+7,P07_IMBALANCE,Minority-Class Share,0.0698,>= 0.30 (Warn: 0.1-0.3),FAIL,Caltech101
+8,P08_SIGNAL,Best Single-Component AUC,0.987,>= 0.70 (Signal Found),PASS,Caltech101
+9,P09_SEPARABLE,k-NN Error / Base Error Ratio,0.0,<= 0.60 (Separable),PASS,Caltech101
+10,P10_LABEL_NOISE,Label Noise Rate (% Flagged),0.0,< 5.0% (Clean Labels),PASS,Caltech101
+11,P11_LEAKAGE,Target Leakage Score,0.987,< 0.90 (No Leakage),FAIL,Caltech101
+12,P12_NULL_TEST,Null (Shuffled-y) Permutation AUC,0.514,0.50 +/- 0.03 (Chance),PASS,Caltech101
+13,P13_OVERFIT_GAP,Train-Valid Overfitting Gap,0.002,<= 0.05 (Generalizable),PASS,Caltech101
+14,P14_AUTOCORR,Median Lag-1 Autocorrelation,0.387,< 0.20 (Independent),WARN,Caltech101
+15,P15_PSI,Population Stability Index (PSI),0.2561,< 0.10 (High Stability),FAIL,Caltech101
+16,P16_ADV_AUC,Adversarial Validation AUC,0.94,<= 0.55 (Indistinguishable),FAIL,Caltech101
+1,P01_EPV,Sample Size Sufficiency (EPV),1.04,>= 20 (Warn: 10-20),FAIL,Cats_Dogs
+2,P02_MISSING,Max Missing Percentage (%),0.0,< 5.0% (Warn: 5-30%),PASS,Cats_Dogs
+3,P03_MCAR,Little's MCAR Test (p-value),1.0,> 0.05 (MCAR Valid),PASS,Cats_Dogs
+4,P04_KURT,Max Excess Kurtosis (|gamma2|),0.88,<= 3.0 (Warn: 3-10),PASS,Cats_Dogs
+5,P05_VIF,Max Variance Inflation Factor (VIF),2.64,<= 5.0 (Warn: 5-10),PASS,Cats_Dogs
+6,P06_COND_NUM,Matrix Condition Number (kappa),23625162.0,<= 10.0 (Warn: 10-30),FAIL,Cats_Dogs
+7,P07_IMBALANCE,Minority-Class Share,0.0909,>= 0.30 (Warn: 0.1-0.3),FAIL,Cats_Dogs
+8,P08_SIGNAL,Best Single-Component AUC,0.94,>= 0.70 (Signal Found),PASS,Cats_Dogs
+9,P09_SEPARABLE,k-NN Error / Base Error Ratio,0.025,<= 0.60 (Separable),PASS,Cats_Dogs
+10,P10_LABEL_NOISE,Label Noise Rate (% Flagged),0.02,< 5.0% (Clean Labels),PASS,Cats_Dogs
+11,P11_LEAKAGE,Target Leakage Score,0.94,< 0.90 (No Leakage),WARN,Cats_Dogs
+12,P12_NULL_TEST,Null (Shuffled-y) Permutation AUC,0.493,0.50 +/- 0.03 (Chance),PASS,Cats_Dogs
+13,P13_OVERFIT_GAP,Train-Valid Overfitting Gap,0.01,<= 0.05 (Generalizable),PASS,Cats_Dogs
+14,P14_AUTOCORR,Median Lag-1 Autocorrelation,0.018,< 0.20 (Independent),PASS,Cats_Dogs
+15,P15_PSI,Population Stability Index (PSI),0.0139,< 0.10 (High Stability),PASS,Cats_Dogs
+16,P16_ADV_AUC,Adversarial Validation AUC,0.582,<= 0.55 (Indistinguishable),WARN,Cats_Dogs
+1,P01_EPV,Sample Size Sufficiency (EPV),0.02,>= 20 (Warn: 10-20),FAIL,Flowers17
+2,P02_MISSING,Max Missing Percentage (%),0.0,< 5.0% (Warn: 5-30%),PASS,Flowers17
+3,P03_MCAR,Little's MCAR Test (p-value),1.0,> 0.05 (MCAR Valid),PASS,Flowers17
+4,P04_KURT,Max Excess Kurtosis (|gamma2|),4.11,<= 3.0 (Warn: 3-10),WARN,Flowers17
+5,P05_VIF,Max Variance Inflation Factor (VIF),10.31,<= 5.0 (Warn: 5-10),FAIL,Flowers17
+6,P06_COND_NUM,Matrix Condition Number (kappa),5718694912.0,<= 10.0 (Warn: 10-30),FAIL,Flowers17
+7,P07_IMBALANCE,Minority-Class Share,0.0496,>= 0.30 (Warn: 0.1-0.3),FAIL,Flowers17
+8,P08_SIGNAL,Best Single-Component AUC,0.993,>= 0.70 (Signal Found),PASS,Flowers17
+9,P09_SEPARABLE,k-NN Error / Base Error Ratio,0.0,<= 0.60 (Separable),PASS,Flowers17
+10,P10_LABEL_NOISE,Label Noise Rate (% Flagged),0.0,< 5.0% (Clean Labels),PASS,Flowers17
+11,P11_LEAKAGE,Target Leakage Score,0.993,< 0.90 (No Leakage),FAIL,Flowers17
+12,P12_NULL_TEST,Null (Shuffled-y) Permutation AUC,0.604,0.50 +/- 0.03 (Chance),FAIL,Flowers17
+13,P13_OVERFIT_GAP,Train-Valid Overfitting Gap,0.0,<= 0.05 (Generalizable),PASS,Flowers17
+14,P14_AUTOCORR,Median Lag-1 Autocorrelation,0.498,< 0.20 (Independent),WARN,Flowers17
+15,P15_PSI,Population Stability Index (PSI),2.5893,< 0.10 (High Stability),FAIL,Flowers17
+16,P16_ADV_AUC,Adversarial Validation AUC,1.0,<= 0.55 (Indistinguishable),FAIL,Flowers17
+1,P01_EPV,Sample Size Sufficiency (EPV),0.13,>= 20 (Warn: 10-20),FAIL,MNIST
+2,P02_MISSING,Max Missing Percentage (%),0.0,< 5.0% (Warn: 5-30%),PASS,MNIST
+3,P03_MCAR,Little's MCAR Test (p-value),1.0,> 0.05 (MCAR Valid),PASS,MNIST
+4,P04_KURT,Max Excess Kurtosis (|gamma2|),0.58,<= 3.0 (Warn: 3-10),PASS,MNIST
+5,P05_VIF,Max Variance Inflation Factor (VIF),1.97,<= 5.0 (Warn: 5-10),PASS,MNIST
+6,P06_COND_NUM,Matrix Condition Number (kappa),57.96,<= 10.0 (Warn: 10-30),FAIL,MNIST
+7,P07_IMBALANCE,Minority-Class Share,0.0044,>= 0.30 (Warn: 0.1-0.3),FAIL,MNIST
+8,P08_SIGNAL,Best Single-Component AUC,0.723,>= 0.70 (Signal Found),PASS,MNIST
+9,P09_SEPARABLE,k-NN Error / Base Error Ratio,0.157,<= 0.60 (Separable),PASS,MNIST
+10,P10_LABEL_NOISE,Label Noise Rate (% Flagged),32.8,< 5.0% (Clean Labels),FAIL,MNIST
+11,P11_LEAKAGE,Target Leakage Score,0.723,< 0.90 (No Leakage),PASS,MNIST
+12,P12_NULL_TEST,Null (Shuffled-y) Permutation AUC,0.433,0.50 +/- 0.03 (Chance),FAIL,MNIST
+13,P13_OVERFIT_GAP,Train-Valid Overfitting Gap,0.016,<= 0.05 (Generalizable),PASS,MNIST
+14,P14_AUTOCORR,Median Lag-1 Autocorrelation,0.006,< 0.20 (Independent),PASS,MNIST
+15,P15_PSI,Population Stability Index (PSI),0.0044,< 0.10 (High Stability),PASS,MNIST
+16,P16_ADV_AUC,Adversarial Validation AUC,0.523,<= 0.55 (Indistinguishable),PASS,MNIST
+1,P01_EPV,Sample Size Sufficiency (EPV),0.13,>= 20 (Warn: 10-20),FAIL,Fashion_MNIST
+2,P02_MISSING,Max Missing Percentage (%),0.0,< 5.0% (Warn: 5-30%),PASS,Fashion_MNIST
+3,P03_MCAR,Little's MCAR Test (p-value),1.0,> 0.05 (MCAR Valid),PASS,Fashion_MNIST
+4,P04_KURT,Max Excess Kurtosis (|gamma2|),3.61,<= 3.0 (Warn: 3-10),WARN,Fashion_MNIST
+5,P05_VIF,Max Variance Inflation Factor (VIF),8.47,<= 5.0 (Warn: 5-10),WARN,Fashion_MNIST
+6,P06_COND_NUM,Matrix Condition Number (kappa),169.27,<= 10.0 (Warn: 10-30),FAIL,Fashion_MNIST
+7,P07_IMBALANCE,Minority-Class Share,0.0044,>= 0.30 (Warn: 0.1-0.3),FAIL,Fashion_MNIST
+8,P08_SIGNAL,Best Single-Component AUC,0.93,>= 0.70 (Signal Found),PASS,Fashion_MNIST
+9,P09_SEPARABLE,k-NN Error / Base Error Ratio,0.28,<= 0.60 (Separable),PASS,Fashion_MNIST
+10,P10_LABEL_NOISE,Label Noise Rate (% Flagged),12.4,< 5.0% (Clean Labels),WARN,Fashion_MNIST
+11,P11_LEAKAGE,Target Leakage Score,0.93,< 0.90 (No Leakage),WARN,Fashion_MNIST
+12,P12_NULL_TEST,Null (Shuffled-y) Permutation AUC,0.485,0.50 +/- 0.03 (Chance),PASS,Fashion_MNIST
+13,P13_OVERFIT_GAP,Train-Valid Overfitting Gap,0.01,<= 0.05 (Generalizable),PASS,Fashion_MNIST
+14,P14_AUTOCORR,Median Lag-1 Autocorrelation,0.007,< 0.20 (Independent),PASS,Fashion_MNIST
+15,P15_PSI,Population Stability Index (PSI),0.0038,< 0.10 (High Stability),PASS,Fashion_MNIST
+16,P16_ADV_AUC,Adversarial Validation AUC,0.506,<= 0.55 (Indistinguishable),PASS,Fashion_MNIST

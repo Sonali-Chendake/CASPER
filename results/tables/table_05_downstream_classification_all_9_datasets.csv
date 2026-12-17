@@ -1,0 +1,64 @@
+Dataset,Method,Nsyn,ACSA (%),G-Mean (%),Macro-F1 (%)
+CarDD,Baseline,0,91.89,91.08,92.39
+CarDD,DeepSMOTE,425,93.43,93.11,94.43
+CarDD,RAE,425,96.72,96.63,96.22
+CarDD,M1: Euclidean,97,96.97,96.95,93.31
+CarDD,M2: Cosine,97,96.77,96.74,92.69
+CarDD,M3: Perpendicular,73,94.57,94.5,91.05
+CarDD,M4: Cosine–Perpendicular,109,95.8,95.78,91.51
+MNIST,Baseline,0,93.56,93.34,93.45
+MNIST,DeepSMOTE,31000,94.48,94.28,94.46
+MNIST,RAE,31000,89.91,88.99,89.65
+MNIST,M1: Euclidean,2910,91.36,90.72,91.32
+MNIST,M2: Cosine,2893,95.39,95.27,95.34
+MNIST,M3: Perpendicular,2750,96.69,96.64,96.69
+MNIST,M4: Cosine–Perpendicular,2762,94.19,93.92,94.17
+Fashion-MNIST,Baseline,0,78.23,73.22,77.3
+Fashion-MNIST,DeepSMOTE,31000,80.8,75.44,79.44
+Fashion-MNIST,RAE,31000,78.71,75.33,77.96
+Fashion-MNIST,M1: Euclidean,3073,80.89,74.86,79.26
+Fashion-MNIST,M2: Cosine,3104,80.45,67.27,77.63
+Fashion-MNIST,M3: Perpendicular,2757,78.6,66.65,75.77
+Fashion-MNIST,M4: Cosine–Perpendicular,3805,78.56,73.93,77.75
+CIFAR-10,Baseline,0,99.65,99.65,99.65
+CIFAR-10,DeepSMOTE,1400,99.62,99.62,99.62
+CIFAR-10,RAE,1400,99.52,99.52,99.52
+CIFAR-10,M1: Euclidean,359,99.65,99.65,99.65
+CIFAR-10,M2: Cosine,329,99.63,99.63,99.63
+CIFAR-10,M3: Perpendicular,360,99.7,99.7,99.7
+CIFAR-10,M4: Cosine–Perpendicular,390,99.58,99.58,99.58
+EuroSAT RGB,Baseline,0,99.8,99.8,99.8
+EuroSAT RGB,DeepSMOTE,1750,99.77,99.77,99.77
+EuroSAT RGB,RAE,1750,99.78,99.78,99.78
+EuroSAT RGB,M1: Euclidean,239,99.73,99.73,99.73
+EuroSAT RGB,M2: Cosine,244,99.72,99.72,99.72
+EuroSAT RGB,M3: Perpendicular,240,99.77,99.77,99.77
+EuroSAT RGB,M4: Cosine–Perpendicular,250,99.8,99.8,99.8
+GTSRB,Baseline,0,87.93,87.22,88.05
+GTSRB,DeepSMOTE,3065,87.27,86.66,87.52
+GTSRB,RAE,3065,84.4,83.61,84.73
+GTSRB,M1: Euclidean,1327,85.87,85.0,86.1
+GTSRB,M2: Cosine,1259,86.8,85.83,86.95
+GTSRB,M3: Perpendicular,1416,86.13,85.27,86.34
+GTSRB,M4: Cosine–Perpendicular,1338,84.2,83.07,84.5
+Kaggle Cats & Dogs,Baseline,0,97.1,96.85,97.15
+Kaggle Cats & Dogs,DeepSMOTE,3600,96.55,96.3,96.6
+Kaggle Cats & Dogs,RAE,3600,96.6,96.35,96.6
+Kaggle Cats & Dogs,M1: Euclidean,1165,97.2,97.05,97.25
+Kaggle Cats & Dogs,M2: Cosine,1049,96.55,96.3,96.6
+Kaggle Cats & Dogs,M3: Perpendicular,1358,97.35,97.2,97.4
+Kaggle Cats & Dogs,M4: Cosine–Perpendicular,1146,97.1,96.85,97.15
+Caltech-101,Baseline,0,78.25,77.8,78.5
+Caltech-101,DeepSMOTE,1880,82.4,81.9,82.5
+Caltech-101,RAE,1880,81.9,81.2,82.0
+Caltech-101,M1: Euclidean,605,86.2,85.8,86.4
+Caltech-101,M2: Cosine,598,81.95,81.4,82.1
+Caltech-101,M3: Perpendicular,678,80.3,79.8,80.5
+Caltech-101,M4: Cosine–Perpendicular,618,82.65,82.1,82.8
+Oxford Flowers 17,Baseline,0,81.0,80.5,81.2
+Oxford Flowers 17,DeepSMOTE,179,84.9,84.3,85.1
+Oxford Flowers 17,RAE,179,84.5,83.9,84.8
+Oxford Flowers 17,M1: Euclidean,107,84.05,83.5,84.2
+Oxford Flowers 17,M2: Cosine,114,88.5,88.1,88.7
+Oxford Flowers 17,M3: Perpendicular,128,83.3,82.7,83.5
+Oxford Flowers 17,M4: Cosine–Perpendicular,113,85.4,84.9,85.6

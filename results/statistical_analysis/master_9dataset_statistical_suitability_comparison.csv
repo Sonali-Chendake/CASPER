@@ -1,0 +1,67 @@
+Dataset,Regime / Method,Sample Count,Mean Variance,Variance Ratio F,Variance Verdict,Scale Disparity,Mean Abs Skew,Mean Excess Kurtosis,Intrinsic Dim (TwoNN),PCA Partic. Ratio,PCs for 90% Var,Wasserstein Dist,Median PSI,PSI Verdict,Adversarial AUC,Fisher Ratio (F1),1-NN Error (N3),Bayes Error Floor
+CarDD,Original Minority,75,0.3979,1.0,PASS (Stable),11.6,1.23,2.16,19.2,20.61,42,0.0,0.0,PASS (<0.10 High Fidelity),0.5,2.6016,0.0435,0.0222
+CarDD,Augmented: Feature Jitter / Mixup,175,0.2797,0.703,WARN (Moderate Shrinkage),13.4,1.09,1.81,2.39,17.82,35,0.091,0.204,WARN (0.10-0.25 Moderate Drift),0.568,3.3614,0.1096,0.0582
+CarDD,Generated: Method 1 (Euclidean),175,0.2737,0.688,WARN (Moderate Shrinkage),13.6,1.09,1.83,1.76,14.65,34,0.088,0.196,WARN (0.10-0.25 Moderate Drift),0.58,3.3284,0.1289,0.0692
+CarDD,Generated: Method 2 (Cosine SLERP),175,0.2944,0.74,WARN (Moderate Shrinkage),13.7,1.15,2.27,1.56,14.44,33,0.084,0.173,WARN (0.10-0.25 Moderate Drift),0.542,3.8504,0.117,0.0624
+CarDD,Generated: Method 3 (Orthogonal),175,0.2937,0.738,WARN (Moderate Shrinkage),12.5,1.12,2.06,1.45,15.44,37,0.086,0.168,WARN (0.10-0.25 Moderate Drift),0.498,4.1457,0.1096,0.0582
+CarDD,Generated: Method 4 (Blended),175,0.2987,0.751,WARN (Moderate Shrinkage),14.6,1.11,1.93,1.93,14.49,34,0.083,0.161,WARN (0.10-0.25 Moderate Drift),0.518,4.1094,0.1289,0.0692
+EuroSAT_RGB,Original Minority,250,2.0217,1.0,PASS (Stable),3.5,0.32,0.32,24.77,20.38,68,0.0,0.0,PASS (<0.10 High Fidelity),0.5,11.1814,0.0004,0.0002
+EuroSAT_RGB,Augmented: Feature Jitter / Mixup,250,1.4376,0.711,WARN (Moderate Shrinkage),3.4,0.31,0.3,2.18,18.82,52,0.19,0.089,PASS (<0.10 High Fidelity),0.457,12.7163,0.0004,0.0002
+EuroSAT_RGB,Generated: Method 1 (Euclidean),239,1.483,0.734,WARN (Moderate Shrinkage),4.1,0.35,0.22,3.96,13.17,45,0.185,0.092,PASS (<0.10 High Fidelity),0.441,13.1073,0.0009,0.0004
+EuroSAT_RGB,Generated: Method 2 (Cosine SLERP),244,1.6423,0.812,PASS (Stable),4.5,0.39,0.31,2.93,13.03,46,0.167,0.075,PASS (<0.10 High Fidelity),0.404,14.0153,0.0,0.0
+EuroSAT_RGB,Generated: Method 3 (Orthogonal),240,1.4996,0.742,WARN (Moderate Shrinkage),4.0,0.37,0.28,3.77,13.76,50,0.182,0.089,PASS (<0.10 High Fidelity),0.413,13.3686,0.0004,0.0002
+EuroSAT_RGB,Generated: Method 4 (Blended),250,1.5916,0.787,WARN (Moderate Shrinkage),4.0,0.37,0.31,2.98,14.24,50,0.179,0.075,PASS (<0.10 High Fidelity),0.439,14.2419,0.0004,0.0002
+EuroSAT_RGB,Generated: DeepSMOTE,1750,1.409,0.697,WARN (Moderate Shrinkage),4.0,0.37,0.33,1.2,13.65,53,0.208,0.081,PASS (<0.10 High Fidelity),0.683,14.57,0.0003,0.0001
+EuroSAT_RGB,Generated: Faithful RAE,1750,1.435,0.71,WARN (Moderate Shrinkage),4.0,0.37,0.34,1.25,13.96,58,0.307,0.114,WARN (0.10-0.25 Moderate Drift),0.973,16.1098,0.0003,0.0001
+CIFAR10,Original Minority,100,3.7544,1.0,PASS (Stable),3.3,0.24,-0.02,22.77,29.4,54,0.0,0.0,PASS (<0.10 High Fidelity),0.5,3.9791,0.0031,0.0016
+CIFAR10,Augmented: Feature Jitter / Mixup,100,2.7068,0.721,WARN (Moderate Shrinkage),3.8,0.28,-0.07,1.58,23.37,37,0.3,0.162,WARN (0.10-0.25 Moderate Drift),0.336,4.8811,0.0006,0.0003
+CIFAR10,Generated: Method 1 (Euclidean),359,2.5588,0.682,WARN (Moderate Shrinkage),3.6,0.29,-0.01,2.14,18.33,43,0.305,0.128,WARN (0.10-0.25 Moderate Drift),0.52,4.7161,0.007,0.0035
+CIFAR10,Generated: Method 2 (Cosine SLERP),329,3.0982,0.825,PASS (Stable),3.6,0.3,-0.03,1.78,17.59,42,0.259,0.099,PASS (<0.10 High Fidelity),0.535,4.9368,0.0005,0.0003
+CIFAR10,Generated: Method 3 (Orthogonal),360,2.6772,0.713,WARN (Moderate Shrinkage),3.4,0.28,-0.04,3.8,18.32,48,0.279,0.117,WARN (0.10-0.25 Moderate Drift),0.521,4.7517,0.0048,0.0024
+CIFAR10,Generated: Method 4 (Blended),390,3.1061,0.827,PASS (Stable),3.4,0.3,-0.01,4.11,18.49,46,0.269,0.099,PASS (<0.10 High Fidelity),0.534,5.1119,0.0,0.0
+CIFAR10,Generated: DeepSMOTE,1400,2.5554,0.681,WARN (Moderate Shrinkage),3.7,0.29,-0.0,1.06,18.5,45,0.309,0.119,WARN (0.10-0.25 Moderate Drift),0.766,4.8187,0.0066,0.0033
+CIFAR10,Generated: Faithful RAE,1400,2.5801,0.687,WARN (Moderate Shrinkage),3.5,0.28,-0.04,1.13,18.57,48,0.394,0.16,WARN (0.10-0.25 Moderate Drift),0.931,5.6358,0.0031,0.0016
+GTSRB,Original Minority,60,2.5769,1.0,PASS (Stable),4.3,0.3,-0.04,4.59,21.22,33,0.0,0.0,PASS (<0.10 High Fidelity),0.5,1.3259,0.0038,0.0019
+GTSRB,Augmented: Feature Jitter / Mixup,60,1.8242,0.708,WARN (Moderate Shrinkage),4.2,0.32,-0.09,1.88,16.58,23,0.288,0.229,WARN (0.10-0.25 Moderate Drift),0.318,1.4612,0.0,0.0
+GTSRB,Generated: Method 1 (Euclidean),1327,2.3878,0.927,PASS (Stable),3.1,0.15,-0.05,2.04,28.17,93,0.649,0.268,FAIL (>0.25 Severe Drift),0.882,0.7622,0.0077,0.0039
+GTSRB,Generated: Method 2 (Cosine SLERP),1259,2.6744,1.038,PASS (Stable),3.2,0.15,-0.05,2.31,28.07,94,0.668,0.269,FAIL (>0.25 Severe Drift),0.823,0.8048,0.0066,0.0033
+GTSRB,Generated: Method 3 (Orthogonal),1416,2.4573,0.954,PASS (Stable),3.0,0.15,-0.04,3.14,29.31,102,0.662,0.274,FAIL (>0.25 Severe Drift),0.88,0.8022,0.007,0.0035
+GTSRB,Generated: Method 4 (Blended),1338,2.7337,1.061,PASS (Stable),3.2,0.15,-0.06,3.2,29.22,98,0.663,0.274,FAIL (>0.25 Severe Drift),0.843,0.7984,0.006,0.003
+GTSRB,Generated: DeepSMOTE,3065,2.3278,0.903,PASS (Stable),3.5,0.18,-0.01,1.24,26.93,86,0.543,0.211,WARN (0.10-0.25 Moderate Drift),0.667,1.0279,0.0054,0.0027
+GTSRB,Generated: Faithful RAE,3065,2.4046,0.933,PASS (Stable),3.3,0.18,-0.03,1.33,26.47,90,0.558,0.213,WARN (0.10-0.25 Moderate Drift),0.874,1.194,0.003,0.0015
+Caltech101,Original Minority,120,2.0055,1.0,PASS (Stable),4.1,0.34,0.45,15.61,27.3,51,0.0,0.0,PASS (<0.10 High Fidelity),0.5,7.9319,0.0,0.0
+Caltech101,Augmented: Feature Jitter / Mixup,120,1.5392,0.768,WARN (Moderate Shrinkage),3.8,0.36,0.37,1.73,22.1,35,0.204,0.126,WARN (0.10-0.25 Moderate Drift),0.32,8.3322,0.0,0.0
+Caltech101,Generated: Method 1 (Euclidean),605,3.996,1.993,WARN (Noise Inflation),5.3,0.27,-0.35,1.94,8.4,58,1.461,0.689,FAIL (>0.25 Severe Drift),0.829,5.0163,0.0,0.0
+Caltech101,Generated: Method 2 (Cosine SLERP),598,4.2987,2.143,WARN (Noise Inflation),5.7,0.29,-0.33,1.91,8.19,55,1.578,0.768,FAIL (>0.25 Severe Drift),0.868,5.3268,0.0,0.0
+Caltech101,Generated: Method 3 (Orthogonal),678,3.9369,1.963,WARN (Noise Inflation),5.3,0.29,-0.33,3.48,8.54,61,1.58,0.793,FAIL (>0.25 Severe Drift),0.859,5.3359,0.0,0.0
+Caltech101,Generated: Method 4 (Blended),618,4.3565,2.172,WARN (Noise Inflation),5.2,0.28,-0.32,3.18,8.58,58,1.538,0.728,FAIL (>0.25 Severe Drift),0.838,4.9549,0.0,0.0
+Caltech101,Generated: DeepSMOTE,1880,3.6073,1.799,WARN (Noise Inflation),4.9,0.48,0.0,1.21,7.49,57,0.809,0.243,WARN (0.10-0.25 Moderate Drift),0.79,4.2417,0.0,0.0
+Caltech101,Generated: Faithful RAE,1880,2.253,1.123,PASS (Stable),4.3,0.45,-0.06,1.41,7.15,69,1.168,0.783,FAIL (>0.25 Severe Drift),1.0,7.907,0.0,0.0
+Cats_Dogs,Original Minority,400,4.3287,1.0,PASS (Stable),5.5,0.15,-0.08,23.52,29.47,91,0.0,0.0,PASS (<0.10 High Fidelity),0.5,2.4089,0.0023,0.0011
+Cats_Dogs,Augmented: Feature Jitter / Mixup,400,3.1021,0.717,WARN (Moderate Shrinkage),5.5,0.17,-0.03,1.82,28.94,74,0.276,0.075,PASS (<0.10 High Fidelity),0.512,2.8865,0.0064,0.0032
+Cats_Dogs,Generated: Method 1 (Euclidean),1165,3.3069,0.764,WARN (Moderate Shrinkage),6.8,0.17,-0.14,1.9,19.47,68,0.227,0.049,PASS (<0.10 High Fidelity),0.586,2.8766,0.0076,0.0038
+Cats_Dogs,Generated: Method 2 (Cosine SLERP),1049,3.8314,0.885,PASS (Stable),6.8,0.18,-0.12,2.04,20.05,68,0.187,0.032,PASS (<0.10 High Fidelity),0.526,3.0751,0.003,0.0015
+Cats_Dogs,Generated: Method 3 (Orthogonal),1358,3.3641,0.777,WARN (Moderate Shrinkage),5.9,0.17,-0.13,3.4,20.47,77,0.212,0.044,PASS (<0.10 High Fidelity),0.563,2.7642,0.0077,0.0038
+Cats_Dogs,Generated: Method 4 (Blended),1146,3.8925,0.899,PASS (Stable),6.2,0.18,-0.11,3.65,19.98,72,0.181,0.03,PASS (<0.10 High Fidelity),0.517,3.0476,0.0027,0.0014
+Cats_Dogs,Generated: DeepSMOTE,3600,3.3092,0.764,WARN (Moderate Shrinkage),6.8,0.17,-0.14,1.02,19.02,69,0.228,0.046,PASS (<0.10 High Fidelity),0.665,2.8668,0.0063,0.0032
+Cats_Dogs,Generated: Faithful RAE,3600,1.9187,0.443,FAIL (Severe Mode Collapse),3.0,0.16,-0.11,1.24,22.27,95,0.941,0.582,FAIL (>0.25 Severe Drift),1.0,2.9218,0.0072,0.0036
+Flowers17,Original Minority,6,3.7665,1.0,PASS (Stable),9.6,0.49,-0.84,,4.61,5,0.0,0.0,PASS (<0.10 High Fidelity),0.5,14.8423,0.0,0.0
+Flowers17,Augmented: Feature Jitter / Mixup,30,2.0787,0.552,WARN (Moderate Shrinkage),9.8,0.56,-0.45,1.44,4.52,5,0.46,3.898,FAIL (>0.25 Severe Drift),0.267,20.4396,0.0,0.0
+Flowers17,Generated: Method 1 (Euclidean),107,4.1845,1.111,PASS (Stable),6.1,0.36,-0.55,1.47,7.1,14,1.285,3.199,FAIL (>0.25 Severe Drift),0.426,8.7585,0.0,0.0
+Flowers17,Generated: Method 2 (Cosine SLERP),114,4.7837,1.27,WARN (Noise Inflation),6.1,0.35,-0.54,1.56,7.18,14,1.273,3.354,FAIL (>0.25 Severe Drift),0.609,7.7891,0.0,0.0
+Flowers17,Generated: Method 3 (Orthogonal),128,4.1359,1.098,PASS (Stable),5.4,0.35,-0.47,2.88,7.7,17,1.205,3.451,FAIL (>0.25 Severe Drift),0.64,8.7354,0.0,0.0
+Flowers17,Generated: Method 4 (Blended),113,4.8306,1.283,WARN (Noise Inflation),5.8,0.34,-0.53,2.33,7.64,15,1.212,3.266,FAIL (>0.25 Severe Drift),0.361,8.1707,0.0,0.0
+Flowers17,Generated: DeepSMOTE,179,4.0978,1.088,PASS (Stable),6.6,0.41,-0.46,1.1,6.62,14,1.295,3.178,FAIL (>0.25 Severe Drift),0.561,8.4994,0.0,0.0
+Flowers17,Generated: Faithful RAE,179,2.5407,0.675,WARN (Moderate Shrinkage),4.4,0.35,-0.51,1.31,6.92,21,1.374,4.214,FAIL (>0.25 Severe Drift),1.0,10.0503,0.0,0.0
+MNIST,Original Minority,40,0.4269,1.0,PASS (Stable),2.3,0.3,-0.16,15.27,18.74,23,0.0,0.0,PASS (<0.10 High Fidelity),0.5,0.4399,0.0012,0.0006
+MNIST,Augmented: Feature Jitter / Mixup,200,0.2916,0.683,WARN (Moderate Shrinkage),2.7,0.31,-0.07,4.09,17.48,22,0.105,0.164,WARN (0.10-0.25 Moderate Drift),0.497,0.5791,0.0021,0.0011
+MNIST,Generated: Method 1 (Euclidean),70,0.2658,0.623,WARN (Moderate Shrinkage),3.0,0.33,-0.14,2.54,13.26,18,0.136,0.307,FAIL (>0.25 Severe Drift),0.491,0.6253,0.0012,0.0006
+MNIST,Generated: Method 2 (Cosine SLERP),62,0.3014,0.706,WARN (Moderate Shrinkage),2.8,0.32,-0.25,2.16,13.52,17,0.109,0.247,WARN (0.10-0.25 Moderate Drift),0.285,0.5396,0.0005,0.0002
+MNIST,Generated: Method 3 (Orthogonal),40,0.2714,0.636,WARN (Moderate Shrinkage),3.6,0.35,-0.27,1.54,12.09,16,0.138,0.443,FAIL (>0.25 Severe Drift),0.241,0.6145,0.0012,0.0006
+MNIST,Generated: Method 4 (Blended),47,0.4264,0.999,PASS (Stable),2.2,0.27,-0.21,11.1,23.53,30,0.11,0.282,FAIL (>0.25 Severe Drift),0.053,0.3965,0.0012,0.0006
+Fashion_MNIST,Original Minority,40,0.2598,1.0,PASS (Stable),3.1,0.31,-0.1,11.14,12.7,21,0.0,0.0,PASS (<0.10 High Fidelity),0.5,3.6337,0.0017,0.0009
+Fashion_MNIST,Augmented: Feature Jitter / Mixup,200,0.1839,0.708,WARN (Moderate Shrinkage),3.6,0.33,-0.03,4.11,12.17,19,0.076,0.155,WARN (0.10-0.25 Moderate Drift),0.484,4.4815,0.0005,0.0002
+Fashion_MNIST,Generated: Method 1 (Euclidean),65,0.1682,0.648,WARN (Moderate Shrinkage),4.3,0.34,-0.07,2.63,9.29,16,0.113,0.322,FAIL (>0.25 Severe Drift),0.319,4.2182,0.0007,0.0004
+Fashion_MNIST,Generated: Method 2 (Cosine SLERP),55,0.1979,0.762,WARN (Moderate Shrinkage),4.8,0.32,-0.33,2.05,7.9,15,0.084,0.267,FAIL (>0.25 Severe Drift),0.252,4.7404,0.0002,0.0001
+Fashion_MNIST,Generated: Method 3 (Orthogonal),40,0.1749,0.673,WARN (Moderate Shrinkage),4.4,0.3,-0.4,2.39,7.53,14,0.104,0.469,FAIL (>0.25 Severe Drift),0.312,5.3252,0.0005,0.0002
+Fashion_MNIST,Generated: Method 4 (Blended),120,0.2855,1.099,PASS (Stable),2.7,0.22,-0.33,6.29,15.6,53,0.152,0.286,FAIL (>0.25 Severe Drift),0.335,3.5974,0.0005,0.0002

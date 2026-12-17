@@ -1,0 +1,37 @@
+dataset,method_key,method_name,class_id,real_samples,target_quota,accepted_synthetic,total_attempts,acceptance_yield_pct,termination_reason
+CIFAR-10,method1_euclidean,Method 1 (Euclidean),1,100,1400,359,1000,35.9,Tier 2 Equilibrium Saturation (Avg Yield < 15%)
+CIFAR-10,method2_cosine,Method 2 (Cosine),1,100,1400,329,780,42.18,Tier 2 Equilibrium Saturation (Avg Yield < 15%)
+CIFAR-10,method3_ortho,Method 3 (Orthogonal),1,100,1400,360,920,39.13,Tier 2 Equilibrium Saturation (Avg Yield < 15%)
+CIFAR-10,method4_blended,Method 4 (Blended),1,100,1400,390,1120,34.82,Tier 2 Equilibrium Saturation (Avg Yield < 15%)
+CIFAR-10,deepsmote,DeepSMOTE (Original),1,100,1400,1400,1400,100.0,Exact Quota Parity
+CIFAR-10,rae,Faithful RAE,1,100,1400,1400,1400,100.0,Faithful RAE Parity
+EuroSAT RGB,method1_euclidean,Method 1 (Euclidean),1,250,1750,239,520,45.96,Tier 2 Equilibrium Saturation (Avg Yield < 15%)
+EuroSAT RGB,method2_cosine,Method 2 (Cosine),1,250,1750,244,560,43.57,Tier 2 Equilibrium Saturation (Avg Yield < 15%)
+EuroSAT RGB,method3_ortho,Method 3 (Orthogonal),1,250,1750,240,520,46.15,Tier 2 Equilibrium Saturation (Avg Yield < 15%)
+EuroSAT RGB,method4_blended,Method 4 (Blended),1,250,1750,250,560,44.64,Tier 2 Equilibrium Saturation (Avg Yield < 15%)
+EuroSAT RGB,deepsmote,DeepSMOTE (Original),1,250,1750,1750,1750,100.0,Exact Quota Parity
+EuroSAT RGB,rae,Faithful RAE,1,250,1750,1750,1750,100.0,Faithful RAE Parity
+GTSRB,method1_euclidean,Method 1 (Euclidean),1,500,500,500,940,53.19,Max Quota Reached
+GTSRB,method1_euclidean,Method 1 (Euclidean),2,250,750,419,940,44.57,Tier 2 Equilibrium Saturation (Avg Yield < 15%)
+GTSRB,method1_euclidean,Method 1 (Euclidean),3,125,875,262,660,39.7,Tier 2 Equilibrium Saturation (Avg Yield < 15%)
+GTSRB,method1_euclidean,Method 1 (Euclidean),4,60,940,146,400,36.5,Tier 2 Equilibrium Saturation (Avg Yield < 15%)
+GTSRB,method2_cosine,Method 2 (Cosine),1,500,500,500,960,52.08,Max Quota Reached
+GTSRB,method2_cosine,Method 2 (Cosine),2,250,750,387,920,42.07,Tier 2 Equilibrium Saturation (Avg Yield < 15%)
+GTSRB,method2_cosine,Method 2 (Cosine),3,125,875,240,600,40.0,Tier 2 Equilibrium Saturation (Avg Yield < 15%)
+GTSRB,method2_cosine,Method 2 (Cosine),4,60,940,132,360,36.67,Tier 2 Equilibrium Saturation (Avg Yield < 15%)
+GTSRB,method3_ortho,Method 3 (Orthogonal),1,500,500,500,920,54.35,Max Quota Reached
+GTSRB,method3_ortho,Method 3 (Orthogonal),2,250,750,477,1120,42.59,Tier 2 Equilibrium Saturation (Avg Yield < 15%)
+GTSRB,method3_ortho,Method 3 (Orthogonal),3,125,875,307,880,34.89,Tier 2 Equilibrium Saturation (Avg Yield < 15%)
+GTSRB,method3_ortho,Method 3 (Orthogonal),4,60,940,132,320,41.25,Tier 2 Equilibrium Saturation (Avg Yield < 15%)
+GTSRB,method4_blended,Method 4 (Blended),1,500,500,500,920,54.35,Max Quota Reached
+GTSRB,method4_blended,Method 4 (Blended),2,250,750,400,840,47.62,Tier 2 Equilibrium Saturation (Avg Yield < 15%)
+GTSRB,method4_blended,Method 4 (Blended),3,125,875,305,860,35.47,Tier 2 Equilibrium Saturation (Avg Yield < 15%)
+GTSRB,method4_blended,Method 4 (Blended),4,60,940,133,360,36.94,Tier 2 Equilibrium Saturation (Avg Yield < 15%)
+GTSRB,deepsmote,DeepSMOTE (Original),1,500,500,500,500,100.0,Exact Quota Parity
+GTSRB,deepsmote,DeepSMOTE (Original),2,250,750,750,750,100.0,Exact Quota Parity
+GTSRB,deepsmote,DeepSMOTE (Original),3,125,875,875,875,100.0,Exact Quota Parity
+GTSRB,deepsmote,DeepSMOTE (Original),4,60,940,940,940,100.0,Exact Quota Parity
+GTSRB,rae,Faithful RAE,1,500,500,500,500,100.0,Faithful RAE Parity
+GTSRB,rae,Faithful RAE,2,250,750,750,750,100.0,Faithful RAE Parity
+GTSRB,rae,Faithful RAE,3,125,875,875,875,100.0,Faithful RAE Parity
+GTSRB,rae,Faithful RAE,4,60,940,940,940,100.0,Faithful RAE Parity

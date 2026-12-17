@@ -1,0 +1,1095 @@
+%%
+%% CASPER Manuscript formatted for ACM (acmart)
+%%
+%% For submission and review, use:
+%%   \documentclass[manuscript,screen,review]{acmart}
+%% For camera-ready / two-column proceedings, switch to:
+%%   \documentclass[sigconf]{acmart}
+%%
+\documentclass[manuscript,screen,review]{acmart}
+
+%%
+%% \BibTeX command to typeset BibTeX logo in the docs
+\AtBeginDocument{%
+  \providecommand\BibTeX{{%
+    Bib\TeX}}}
+
+%% Rights management information (replace with values from ACM rights form)
+\setcopyright{acmlicensed}
+\copyrightyear{2026}
+\acmYear{2026}
+\acmDOI{XXXXXXX.XXXXXXX}
+
+%% Conference / Journal metadata (replace with values from acceptance email)
+\acmConference[ACM Conference '26]{Proceedings of the ACM Conference}{June 2026}{Location, Country}
+\acmISBN{978-1-4503-XXXX-X/2026/06}
+
+%% Submission ID (uncomment and set if provided by organizers)
+%%\acmSubmissionID{123-A56-BU3}
+
+%% Additional non-conflicting packages
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{array}
+
+%% Graphics search paths
+\graphicspath{{./}{./images/}{./Results/}{./figures/}}
+
+\begin{document}
+
+%%
+%% Title and short title for running headers
+%%
+\title[CASPER: Geometry-Guided Sample Generation]{CASPER: Cosine-Adaptive Synthetic Sampling with Perpendicular Exploration}
+
+%%
+%% Authors and affiliations
+%%
+\author{First Author}
+\orcid{0000-0000-0000-0000}
+\email{author@institution.edu}
+\affiliation{%
+  \institution{Institution Name}
+  \department{Department of Electronics and Communication}
+  \state{State}
+  \country{Country}
+}
+
+\author{Second Author}
+\orcid{0000-0000-0000-0000}
+\affiliation{%
+  \institution{Institution Name}
+  \department{Department of Electronics and Communication}
+  \state{State}
+  \country{Country}
+}
+
+\author{Third Author}
+\orcid{0000-0000-0000-0000}
+\affiliation{%
+  \institution{Institution Name}
+  \department{Department of Data Science and Engineering}
+  \state{State}
+  \country{Country}
+}
+
+\renewcommand{\shortauthors}{Author et al.}
+
+%%
+%% Abstract
+%%
+\begin{abstract}
+We develop CASPER, a geometry-guided framework for generating synthetic minority-class samples in a learned latent space to address class imbalance in machine learning. Our approach explores how different geometric relationships among existing samples can be exploited to generate additional minority-class representations. To this end, we implement four generation strategies: Euclidean, cosine, perpendicular, and cosine--perpendicular generation. Before applying these strategies, the framework identifies neighbouring samples and incorporates boundary-clearance checks, redundancy filtering, and saturation-aware stopping to regulate the generation process. We evaluate the generated samples based on downstream classification performance and further analyse their validity, diversity, decision-boundary behaviour, and latent-feature distributions. In addition, we examine the geometric properties of the datasets to explore their possible association with variations in generation performance. Our experiments reveal that the four strategies yield varying results across datasets, with no single strategy consistently outperforming the others. We further find that comparable classification performance can be achieved by some strategies with fewer accepted synthetic samples. Through this work, we explore the potential of latent-space geometry for generating minority-class samples and enhancing their representation in imbalanced classification tasks.
+\end{abstract}
+
+%%
+%% ACM Computing Classification System (2012)
+%%
+\begin{CCSXML}
+<ccs2012>
+   <concept>
+       <concept_id>10010147.10010257.10010258.10010259.10010263</concept_id>
+       <concept_desc>Computing methodologies~Supervised learning by classification</concept_desc>
+       <concept_significance>500</concept_significance>
+   </concept>
+   <concept>
+       <concept_id>10010147.10010257.10010293.10010319</concept_id>
+       <concept_desc>Computing methodologies~Learning latent representations</concept_desc>
+       <concept_significance>500</concept_significance>
+   </concept>
+   <concept>
+       <concept_id>10010147.10010178.10010224.10010245.10010251</concept_id>
+       <concept_desc>Computing methodologies~Object recognition</concept_desc>
+       <concept_significance>300</concept_significance>
+   </concept>
+</ccs2012>
+\end{CCSXML}
+
+\ccsdesc[500]{Computing methodologies~Supervised learning by classification}
+\ccsdesc[500]{Computing methodologies~Learning latent representations}
+\ccsdesc[300]{Computing methodologies~Object recognition}
+
+%%
+%% Keywords
+%%
+\keywords{Class imbalance, synthetic sample generation, latent-space representation, cosine similarity, perpendicular exploration, geometric augmentation}
+
+\received{2026}
+
+%%
+%% Teaser Figure (placed before \maketitle per ACM guidelines)
+%%
+\begin{teaserfigure}
+  \centering
+  \includegraphics[width=\textwidth]{teaser_diagram.png}
+  \caption{CASPER: The proposed framework for addressing class imbalance through geometry-guided sample generation. Four geometric strategies are explored in the latent space, and the generated samples are examined using validation and generation-control criteria. The accepted samples are then decoded or utilized directly to augment the training dataset for downstream classification and evaluation.}
+  \Description{Four-stage pipeline diagram showing: (1) Input and latent encoding of majority and minority images into latent feature vectors; (2) Geometry-guided sample generation using Euclidean, Cosine, Perpendicular, and Cosine--Perpendicular operators with boundary, consistency, diversity, and redundancy quality checks; (3) Optional decoding of accepted latent vectors to image space; and (4) Balanced training and multi-criteria evaluation.}
+  \label{fig:teaser}
+\end{teaserfigure}
+
+\maketitle
+
+%% ==============================================================================
+%% SECTION 1: INTRODUCTION
+%% ==============================================================================
+\section{Introduction}
+\label{sec:introduction}
+
+Class imbalance is a common challenge in machine learning, where minority classes contain substantially fewer samples than majority classes. This imbalance can affect the learning process, causing classifiers to favour majority classes and reducing their ability to correctly identify minority-class instances~\cite{he2009learning}. The problem becomes more challenging when the available minority samples fail to capture the variations within their class. In such cases, classifiers may not learn sufficient information about minority-class characteristics, making it more difficult to distinguish between different classes.
+
+Synthetic oversampling is a widely used approach to address class imbalance by generating additional samples for minority classes. Conventional methods create new instances based on relationships between existing minority-class samples. However, the quality of the generated samples depends on how these relationships are identified and used during the generation process.
+
+For high-dimensional image data, direct interpolation in pixel space may fail to preserve meaningful relationships between features. Therefore, sample generation can be performed using two different approaches:
+\begin{itemize}
+    \item \textbf{Input-Space Generation:} Synthetic instances are generated directly within the original feature or pixel space by interpolating between pairs of input samples. Although this approach is computationally simple, linear interpolation in high-dimensional pixel space may not preserve the non-linear structure of the class manifold. Therefore, it can produce blurry, ghost-like artifacts or fall into opposing class regions.
+    
+    \item \textbf{Latent-Space Generation:} A feature encoder $E_\phi$ converts high-dimensional inputs into a lower-dimensional latent space representation, where semantic features take a continuous and structured form. Synthetic minority samples are generated by modifying these latent representations and then mapped back to the image domain using a decoder $D_\psi$; otherwise, classification is performed directly in the embedding space.
+\end{itemize}
+
+While latent-space generation offers an alternative to operating directly on input images, the geometric relationships used to generate new samples remain an important consideration. Different geometric measures capture different relationships between feature representations. Euclidean distance measures the absolute separation between samples, whereas cosine similarity captures the relationship between their directions. These measures provide different ways to identify and select neighbouring samples. However, neighbour selection alone does not determine the quality of the generated samples or how long the generation process should continue. Generated samples may lie too close to other classes, overlap with existing minority representations, or introduce redundant information as more samples are added. This motivates the use of generation strategies that consider geometric relationships together with mechanisms for filtering candidates and controlling the generation process, as summarized in Fig.~\ref{fig:teaser}.
+
+\subsection{Related Work}
+
+\subsubsection{Conventional Synthetic Oversampling}
+SMOTE is one of the widely used approaches for addressing class imbalance through synthetic sample generation. It creates new minority-class instances by interpolating between an existing minority sample and its nearest neighbours~\cite{smote}. Several extensions modify this process to account for the distribution of minority-class samples. Borderline-SMOTE concentrates on minority instances located near the decision boundary, whereas ADASYN allocates more synthetic samples to minority instances that are considered difficult to learn~\cite{borderline,adasyn}. SMOTE-Cosine explores cosine similarity as an alternative measure for identifying relationships between samples during synthetic generation~\cite{smotecosine}.
+
+These approaches use neighbourhood information and sample characteristics to determine where additional minority-class instances are generated. However, they differ in the criteria used to select samples and construct new representations. Their approaches motivate further investigation into how different geometric relationships influence the construction of synthetic samples.
+
+\subsubsection{Deep Latent-Space Oversampling}
+For high-dimensional data, particularly images, direct interpolation in the input space may not adequately capture meaningful relationships between samples. Deep oversampling methods therefore use learned feature representations for synthetic generation. DeepSMOTE combines deep feature extraction with SMOTE-based interpolation in a latent space, allowing new samples to be generated using learned representations rather than directly modifying input pixels~\cite{deepsmote}. Autoencoder-based approaches have similarly explored learned representations for generating additional minority-class samples~\cite{autoencoder}. Feature-level balancing has also been applied to image data: Qin et al.\ performed SMOTE on learned features of minority targets within a cost-sensitive adversarial network for imbalanced SAR recognition~\cite{qin2024sar}, while Jabbari and Bigdeli generated minority images from capsule feature vectors using a hierarchical CapsGAN~\cite{jabbari2024capsgan}. In engineering inspection, where defect samples are naturally scarce, generative augmentation has similarly been used to enlarge under-represented defect classes~\cite{wu2026rail}.
+
+These methods demonstrate the use of latent representations as an alternative to input-space generation. However, the choice of representation space and the method used to construct new samples remain important considerations. This provides the basis for investigating different geometric relationships within a learned latent space.
+
+\subsubsection{Class-Preserving Latent-Space Generation}
+Maintaining class consistency during synthetic generation is another important consideration in imbalanced learning. A Regularized Auto-Encoder (RAE) approach addresses this aspect by learning class-preserving latent representations and generating new minority samples through convex combinations of same-class latent vectors~\cite{rae}. It jointly learns the representation and classification components to encourage class consistency during generation. Other approaches investigate distribution-aware generation strategies for handling challenging imbalance conditions~\cite{gdsmote,somm}. Distribution-preserving resampling has also been proposed, in which core minority seeds guide oversampling so that the balanced data retains the statistical characteristics of the original dataset~\cite{zhao2026cssmote}.
+
+These methods consider the characteristics of minority-class distributions while generating additional samples. They demonstrate different ways of preserving class information and incorporating distribution characteristics into the generation process. However, further investigation is needed to understand how different geometric generation strategies affect the generated samples and their classification performance.
+
+\subsubsection{Distance-Based and Geometric Sample Generation}
+Distance-based approaches use geometric relationships between existing samples to guide synthetic data generation. Distance-based Probabilistic Data Augmentation (DPDA) models minority-class distance distributions to generate candidate samples while considering the relationships between minority and majority instances. It further uses statistical acceptance criteria and KL-divergence-based refinement to control the generated samples~\cite{goodman2022dpda}.
+
+This approach shows how distance information and statistical constraints can be used together for synthetic sample generation. Unlike this approach, our work examines a different aspect by investigating four explicit geometric generation strategies in a learned latent space: Euclidean, cosine, perpendicular, and cosine--perpendicular generation. We further use decision-boundary clearance, redundancy filtering, and saturation-aware stopping to regulate candidate acceptance and control the overall generation process.
+
+\subsubsection{Research Gap and Motivation}
+The reviewed approaches focus on different aspects of synthetic oversampling, including neighbourhood selection, learned feature representations, class consistency, and distance-based generation. However, the use of different geometric relationships for constructing synthetic samples requires further investigation, particularly when the strategies are compared within a common latent-space framework. It is also important to consider how dataset-level geometric characteristics relate to the performance of individual generation strategies. In addition, generative augmentation methods are usually judged by the quality of the final samples, while the structure of the latent space produced by the sampling process is rarely examined~\cite{ye2026cvae}.
+
+Furthermore, generating synthetic samples requires attention to more than just the creation of new representations. Candidate samples need to be examined in relation to existing classes and minority-class instances, while the generation process needs to account for the usefulness of additional samples. These aspects motivate the integration of candidate filtering and generation-control mechanisms alongside geometric sample construction.
+
+\subsection{Research Objectives and Contributions}
+
+In this work, we present a geometry-guided framework that generates synthetic minority-class samples within a learned latent space. We investigate four generation strategies: Euclidean, cosine, perpendicular, and cosine--perpendicular generation. Neighbourhood-based sample selection determines the samples involved in generation, while decision-boundary clearance and redundancy checks are used to assess and filter generated candidates. We also incorporate a saturation-aware stopping mechanism that considers sample acceptance rates and changes in dispersion to determine when further generation becomes less productive.
+
+We evaluate the framework using classification metrics and synthetic-sample diagnostics to examine both classification performance and the characteristics of generated samples, including validity, diversity, redundancy, decision-boundary behaviour, and latent-feature distributions. In addition, we examine the geometric properties of different datasets to investigate whether similarities in their feature representations are associated with common patterns in generation performance.
+
+The main contributions of this work are as follows:
+\begin{itemize}
+    \item We investigate four geometric strategies for generating synthetic minority-class samples in the latent space: \textbf{M1: Euclidean}, \textbf{M2: Cosine}, \textbf{M3: Perpendicular}, and \textbf{M4: Cosine--Perpendicular}. We examine how neighbour selection and generation direction influence the characteristics of the generated samples.
+    \item We combine neighbourhood-based sample selection with decision-boundary clearance and redundancy checks to assess generated candidates based on their proximity to other classes and their similarity to existing minority-class representations.
+    \item We develop a saturation-aware stopping mechanism that monitors sample acceptance rates and changes in latent-space dispersion to control further generation when candidate acceptance declines and dispersion stabilizes.
+    \item We evaluate the generation strategies using downstream classification performance and synthetic-sample diagnostics, while analysing geometric differences across datasets to examine their relationship with generation-strategy performance.
+\end{itemize}
+
+%% ==============================================================================
+%% SECTION 2: MATERIALS AND METHODS
+%% ==============================================================================
+\section{Materials and Methods}
+\label{sec:materials_and_methods}
+
+This section presents the proposed geometry-guided sample generation framework in a learned latent space. The framework generates synthetic minority-class representations using four distinct geometric strategies that vary in neighbour selection and synthesis directions. Generated candidate representations are filtered using boundary-clearance and redundancy criteria, while the overall generation process is governed by a multi-tiered stopping mechanism based on acceptance-rate monitoring, latent-space dispersion stability, and global computational limits.
+
+Each major component is explained through its mathematical formulation and evaluated using a separate experiment. We discuss the results obtained from these experiments to examine the contribution of each component. The common dataset configurations and training settings used across the experiments are described in Section~\ref{subsec:implementation_config}. Figure~\ref{fig:proposed_pipeline} illustrates the overall architecture of the proposed framework.
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{pipeline.jpeg}
+    \caption{Architecture of the proposed geometry-guided latent-space sample generation framework, detailing geometric candidate generation (M1--M4), dual-stage candidate validation (boundary clearance and redundancy filtering), multi-tiered saturation-aware stopping, and augmented dataset construction.}
+    \Description{Block diagram showing minority-class images passing through an encoder into latent space, branching across four geometric generation strategies (M1 Euclidean, M2 Cosine, M3 Perpendicular, M4 Cosine--Perpendicular), passing through dual-stage candidate filtering (boundary clearance and redundancy check), iterative feedback loop controlled by saturation-aware stopping, and optional decoding back into synthetic minority images.}
+    \label{fig:proposed_pipeline}
+\end{figure*}
+
+\subsection{Problem Formulation and Overall Framework}
+\label{subsec:problem_formulation}
+
+Let an imbalanced visual dataset be defined as
+\begin{equation}
+    \mathcal{D} = \{(x_i, y_i)\}_{i=1}^{N},
+    \label{eq:dataset}
+\end{equation}
+where $x_i \in \mathcal{X}$ denotes an input image and $y_i \in \{1, \dots, C\}$ represents its corresponding class label. A feature encoder $E_\phi: \mathcal{X} \to \mathcal{Z}$ maps each input image into a $d$-dimensional latent representation:
+\begin{equation}
+    z_i = E_\phi(x_i) \in \mathbb{R}^d.
+    \label{eq:latent}
+\end{equation}
+Depending on the dataset and architecture, $E_\phi$ corresponds either to the encoder of a trained convolutional autoencoder (for pixel-reconstructible datasets) or to a pre-trained vision foundation model (e.g., DINOv2 ViT-S/14).
+
+For a given minority class $c$, the set of real minority latent representations is defined as
+\begin{equation}
+    \mathcal{S}_c = \{z_i \mid y_i = c\}, \quad |\mathcal{S}_c| = N_{\mathrm{real}}^{(c)}.
+    \label{eq:minority_set}
+\end{equation}
+
+The objective is to synthesize a set of valid minority representations $\mathcal{S}_{\mathrm{syn}}^{(c)}$ in the latent space $\mathcal{Z}$ that expands the support volume of class $c$ and reinforces classifier decision boundaries. Rather than forcing minority classes to achieve strict 1:1 numerical parity with majority classes, our objective is to generate useful minority samples regulated by geometric validity, preventing redundant over-concentration and boundary encroachment.
+
+As illustrated in Fig.~\ref{fig:proposed_pipeline}, the generation process coordinates three integrated modules: (i) geometric sample generation exploring intra-class neighborhood trajectories, (ii) dual-stage candidate validation filtering encroaching and collinear vectors, and (iii) multi-tiered stopping criteria governing both local seed exhaustion and global class-level termination.
+
+\subsection{Geometric Sample Generation Strategies}
+\label{subsec:geometric_strategies}
+
+The framework uses four geometric generation strategies to study the effects of neighbourhood selection and generation directions on the distribution of synthetic minority representations. In each generation attempt, a minority seed representation $z_i \in \mathcal{S}_c$ is selected, and a candidate neighbour $z_j \in \mathcal{S}_c$ ($j \neq i$) is retrieved from the $k$-nearest minority neighbourhood $\mathcal{N}_k(z_i)$. By definition, the seed is strictly excluded from its own neighbourhood ($z_i \notin \mathcal{N}_k(z_i)$). The nominal neighbourhood size is set to $k=5$. For minority classes with five or fewer real samples, such as the tail classes in Oxford Flowers 17, the neighbourhood size is adjusted according to $k = \min(5, N_{\mathrm{real}}^{(c)} - 1)$. At each generation attempt, neighbours are independently sampled from $\mathcal{N}_k(z_i)$ to introduce variation in the selected samples. The interpolation coefficient $\lambda$ is randomly drawn from a uniform distribution, $\lambda \sim \mathcal{U}(0,1)$. Figure~\ref{fig:generation_strategies} shows the geometric operations used in the four generation strategies.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\linewidth]{FourMethods.png}
+    \caption{Geometric illustration of the four sample-generation strategies in latent space: M1 (Euclidean Generation), M2 (Cosine Generation), M3 (Perpendicular Generation), and M4 (Cosine--Perpendicular Generation).}
+    \Description{Four-panel diagram comparing M1 Euclidean Generation (linear chord interpolation between Euclidean neighbours), M2 Cosine Generation (linear interpolation between cosine-similar neighbours), M3 Perpendicular Generation (Gram--Schmidt orthogonal perturbation perpendicular to seed vector), and M4 Cosine--Perpendicular Generation (cosine neighbour selection combined with orthogonal step perturbation).}
+    \label{fig:generation_strategies}
+\end{figure}
+
+\subsubsection{M1: Euclidean Generation}
+M1 retrieves candidate neighbours using Euclidean distance in the latent space:
+\begin{equation}
+    d(z_i, z_j) = \|z_i - z_j\|_2.
+    \label{eq:euclidean_distance}
+\end{equation}
+A random selection is made from the $k$ nearest minority representations to obtain $z_j$, based on Euclidean distance. Synthetic representations are generated by linear chord interpolation:
+\begin{equation}
+    z_{\mathrm{syn}} = z_i + \lambda (z_j - z_i).
+    \label{eq:euclidean_generation}
+\end{equation}
+\textit{Geometric Interpretation and Purpose:} M1 generates new samples along the line segment (chord) connecting $z_i$ and $z_j$. As a result, the generated candidates remain within the local convex hull of the minority representations. This strategy provides a basic interpolation approach and is suitable for datasets with high class overlap, where moving away from the line segment may cause generated samples to cross nearby decision boundaries.
+
+\subsubsection{M2: Cosine Generation}
+In M2, candidate neighbours are selected based on cosine similarity, which considers the angular relationship between vectors without depending on their magnitudes:
+\begin{equation}
+    s(z_i, z_j) = \frac{z_i^T z_j}{\|z_i\|_2 \|z_j\|_2}.
+    \label{eq:cosine_similarity}
+\end{equation}
+The selection of $z_j$ is restricted to the $k$ minority representations that show the highest cosine similarity with $z_i$. Candidate generation proceeds along the connecting chord:
+\begin{equation}
+    z_{\mathrm{syn}} = z_i + \lambda (z_j - z_i).
+    \label{eq:cosine_generation}
+\end{equation}
+\textit{Methodological Clarification regarding M1 and M2:} Both methods use the same linear interpolation formula to generate synthetic representations. However, they differ in how they select their neighbouring samples. M1 uses Euclidean distance to identify nearby samples, whereas M2 uses cosine similarity to identify samples with similar directions. This allows M2 to connect representations based on their angular similarity rather than their absolute distance. This selection can help maintain meaningful feature relationships in normalized or spherical representation spaces.
+
+\subsubsection{M3: Perpendicular Generation}
+In M3, the neighbour $z_j$ is selected based on Euclidean distance. The generation direction is then constructed perpendicular to the seed representation $z_i$. The displacement vector between the seed and its selected neighbour is defined as
+\begin{equation}
+    v = z_j - z_i.
+    \label{eq:neighbor_direction}
+\end{equation}
+The parallel component of $v$ along $z_i$ is removed using the Gram--Schmidt orthogonalization process, leaving the perpendicular component:
+\begin{equation}
+    \Delta z = v - \frac{v^T z_i}{z_i^T z_i} z_i.
+    \label{eq:perpendicular_component}
+\end{equation}
+Two fallback cases are used to maintain numerical stability when the vector norms approach zero. (i) When the seed norm is very small ($\|z_i\|_2 < 10^{-7}$), a random direction is sampled from $\mathcal{N}(0,I)$ and normalized to obtain the perturbation direction, $\Delta z = \eta / \|\eta\|_2$. (ii) When $v$ is non-zero but parallel to $z_i$, the orthogonal projection may produce a vector with a very small norm ($\|\Delta z\|_2 < 10^{-7}$). In this case, a new random vector is sampled from $\mathcal{N}(0,I)$ and projected onto the space perpendicular to $z_i$ using the Gram--Schmidt process. The resulting unit vector determines the generation direction, while the Euclidean distance between the seed and its neighbour determines the perturbation magnitude:
+\begin{equation}
+    z_{\mathrm{syn}} = z_i + \lambda \|z_j - z_i\|_2 \frac{\Delta z}{\|\Delta z\|_2}.
+    \label{eq:perpendicular_generation}
+\end{equation}
+\textit{Geometric Interpretation and Purpose:} Unlike direct interpolation between $z_i$ and $z_j$, M3 moves the generated sample in a direction perpendicular to the seed representation. This introduces variation beyond the original line segment and helps explore regions that are not covered by existing minority samples, particularly in isolated clusters.
+
+\subsubsection{M4: Cosine--Perpendicular Generation}
+M4 uses cosine similarity to select neighbouring samples and adds a perpendicular component during generation. The neighbour $z_j$ is selected using cosine similarity (Eq.~\eqref{eq:cosine_similarity}). The perpendicular component $\Delta z$ is calculated using Eqs.~\eqref{eq:neighbor_direction} and~\eqref{eq:perpendicular_component}, following the same numerical safeguards used in M3. The generation process combines movement along the line connecting the seed and its neighbour with an additional perpendicular displacement:
+\begin{equation}
+    z_{\mathrm{syn}} = z_i + \lambda (z_j - z_i) + \alpha \|z_j - z_i\|_2 \frac{\Delta z}{\|\Delta z\|_2}.
+    \label{eq:combined_generation}
+\end{equation}
+Here, $\lambda \sim \mathcal{U}(0, 1)$ controls the position of the generated sample along the line segment, while $\alpha$ controls the magnitude and direction of the perpendicular displacement.
+
+\textit{Perpendicular Displacement Coefficient $\alpha$:} For each candidate, $\alpha$ is sampled from a zero-mean Gaussian distribution, $\alpha \sim \mathcal{N}(0, \sigma^2)$, with a standard deviation of $\sigma = 0.10$. The sampled value is restricted to the interval $[-0.25, 0.25]$. Positive and negative values of $\alpha$ allow displacement on either side of the connecting line. This provides controlled variation around the interpolation path while limiting the distance of the generated sample from that path.
+
+\textit{Geometric Interpretation and Purpose:} M4 combines directional neighbour selection with perpendicular displacement. The interpolation component follows the direction between the selected minority representations, while the perpendicular component introduces additional variation around this path. This approach is intended for continuous minority manifolds with closely aligned representations, including curved or ribbon-like structures. It allows the generated samples to cover more of the available feature space while retaining a connection to the selected minority representations.
+
+\subsubsection{Component Experiment: Empirical Behavior of Generation Strategies}
+\label{subsubsec:exp_strategies}
+
+\noindent\textbf{Experimental Procedure:} The four geometric strategies are evaluated on different manifold structures using latent representations extracted from the respective datasets. The same seed pairings are used for all four strategies to maintain a consistent comparison. The real majority samples, real minority samples, and accepted synthetic samples are projected onto the leading Principal Components (PCs). These projections help examine the feature distributions and sample arrangements produced by each strategy across different geometric conditions.
+
+\noindent\textbf{Component-Specific Results and Observations:} The experimental results show differences in how M1--M4 generate and distribute synthetic samples across the evaluated datasets:
+\begin{enumerate}
+    \item \textbf{M1 Behavior in Overlapping Manifolds (Fashion-MNIST):} In Fashion-MNIST, the minority samples show considerable overlap with the majority distribution. M1 generates synthetic samples along the line segments connecting the selected minority samples. This keeps the generated points between their parent samples and avoids additional movement away from these segments. Such behaviour is useful in overlapping regions where lateral displacement may increase the risk of crossing nearby class boundaries.
+
+    \item \textbf{M2 Behavior on Directional Shells (GTSRB):} In GTSRB, the minority representations show a strong directional structure, with an MNA value of $0.702$. M2 selects neighbours based on their cosine similarity and connects samples with similar angular orientations. As a result, the generated samples follow the directions of the selected representations rather than relying only on their Euclidean proximity.
+
+    \item \textbf{M3 Behavior in Volume-Starved Spaces (CIFAR-10):} In CIFAR-10, the low COI value ($\mathrm{COI} \leq 3.0\%$) indicates limited overlap between the minority and majority classes. In such regions, repeated linear interpolation can place new samples close to the existing interpolation paths. M3 introduces a perpendicular displacement to move generated samples away from these paths. This increases the spatial coverage of minority representations while the candidate validation procedure checks their separation from the opposing class.
+
+    \item \textbf{M4 Behavior along Continuous Trajectories (CarDD):} In CarDD, the minority representations exhibit strong directional alignment, with an MNA value of $0.871$. M4 combines cosine-based neighbour selection with perpendicular displacement. The interpolation component follows the direction between selected neighbours, while the perpendicular component introduces additional variation around this path. This allows the generated samples to cover a wider region around the minority trajectory.
+\end{enumerate}
+
+\subsection{Candidate Validation}
+\label{subsec:candidate_validation}
+
+In this section, each synthetic candidate $z_{\mathrm{cand}}$ is checked against two validation criteria before being added to $\mathcal{S}_{\mathrm{syn}}^{(c)}$. A candidate is accepted only when it satisfies both conditions.
+
+\subsubsection{Boundary-Clearance Criterion}
+The boundary-clearance criterion reduces the likelihood of generating synthetic candidates too close to opposing-class distributions or across decision margins. Let $M(z)$ denote the minimum distance from a representation $z$ to any instance belonging to an opposing class in the training partition:
+\begin{equation}
+    M(z) = \min_{x_k: y_k \neq c} \|z - E_\phi(x_k)\|_2.
+    \label{eq:boundary_clearance}
+\end{equation}
+Here, $M(z)$ measures the Euclidean clearance to the nearest empirical foreign-class training instance, functioning as an empirical margin check without requiring an explicit classifier hyperplane. A candidate $z_{\mathrm{cand}}$ generated from seed $z_i$ and neighbour $z_j$ satisfies boundary clearance if and only if
+\begin{equation}
+    M(z_{\mathrm{cand}}) \geq \beta \min\bigl(M(z_i), M(z_j)\bigr),
+    \label{eq:boundary_condition}
+\end{equation}
+where $\beta = 0.92$ is the boundary-clearance parameter.
+
+\textit{Threshold Justification for $\beta = 0.92$:} The clearance factor $\beta$ was selected empirically through preliminary sensitivity sweeps on validation partitions. Setting $\beta = 1.0$ proved overly restrictive in narrow clusters, rejecting valid candidates that lay slightly closer to boundaries than parent seeds. Conversely, $\beta < 0.85$ permitted noticeable boundary encroachment in high-overlap regimes. The value $\beta = 0.92$ provides an effective balance, requiring candidates to retain at least $92\%$ of the parent margin and reducing the probability of label ambiguity.
+
+\subsubsection{Redundancy Criterion}
+The redundancy criterion prevents over-sampling in locally crowded latent regions. Redundancy is measured as the maximum cosine similarity between $z_{\mathrm{cand}}$ and the active set of minority representations $\mathcal{S}_c^* = \mathcal{S}_c \cup \mathcal{S}_{\mathrm{syn}}^{(c)}$:
+\begin{equation}
+    R(z_{\mathrm{cand}}) = \max_{z_k \in \mathcal{S}_c^*} \frac{z_{\mathrm{cand}}^T z_k}{\|z_{\mathrm{cand}}\|_2 \|z_k\|_2}.
+    \label{eq:redundancy}
+\end{equation}
+A candidate satisfies the redundancy criterion if
+\begin{equation}
+    R(z_{\mathrm{cand}}) < \tau_{\mathrm{red}},
+    \label{eq:redundancy_condition}
+\end{equation}
+where $\tau_{\mathrm{red}}$ denotes an empirical threshold determined from the real minority training representations:
+\begin{equation}
+    \tau_{\mathrm{red}} = Q_{0.95}\left( \left\{ \frac{z_u^T z_v}{\|z_u\|_2 \|z_v\|_2} \;\middle|\; z_u, z_v \in \mathcal{S}_c, u \neq v \right\} \right),
+    \label{eq:tau_red_definition}
+\end{equation}
+with $Q_{0.95}$ denoting the 95th percentile of pairwise cosine similarities among distinct real minority instances ($u \neq v$). The threshold is computed once offline per minority class prior to generation. Newly proposed candidates are checked against all existing real minority instances $\mathcal{S}_c$ and all previously accepted synthetic representations in $\mathcal{S}_{\mathrm{syn}}^{(c)}$. Candidates exceeding $\tau_{\mathrm{red}}$ are discarded as near-duplicates. A candidate is accepted into $\mathcal{S}_{\mathrm{syn}}^{(c)}$ if and only if it satisfies both Eq.~\eqref{eq:boundary_condition} and Eq.~\eqref{eq:redundancy_condition}.
+
+\subsubsection{Component Experiment: Candidate Validation and Quality Diagnostics}
+\label{subsubsec:exp_validation}
+
+\noindent\textbf{Experimental Procedure:} We audit the filtering kinetics of boundary clearance (Gate A) and redundancy filtering (Gate B) across all nine datasets during the execution of each dataset's optimal generation strategy. Table~\ref{tab:validation_kinetics} reports the dual-gate candidate validation kinetics evaluated during a standardized offline diagnostic audit on a dedicated proposal pool for each benchmark. Rejection accounting is mutually exclusive relative to all proposed candidates ($\text{Gate A Rejection} + \text{Gate B Rejection} + \text{Net Yield} = 100.0\%$), isolating the specific filtering burden of each gate. In contrast, Table~\ref{tab:stopping_audit} in Section~\ref{subsec:stopping_criteria} reports the online multi-tiered stopping controller across all dynamic generation rounds until local seed deactivation.
+
+Furthermore, on the CarDD defect benchmark, we perform an in-depth post-generation diagnostic verification comparing our accepted samples against DeepSMOTE and Faithful RAE:
+\begin{itemize}
+    \item \textit{Minority-class validity:} 1-NN oracle accuracy, calibrated Logistic Regression confidence $\mathbb{E}[P(y=\text{minority} \mid z)]$, and 5-NN neighborhood purity.
+    \item \textit{Diversity and redundancy:} Pairwise diversity ratio $D_{\mathrm{syn}} / D_{\mathrm{real}}$ and duplicate rate with a tolerance of $10^{-5}$.
+    \item \textit{Decision-boundary behavior:} Signed distance to a linear SVM hyperplane and boundary crossing rate ($\%\,f(z) < 0$).
+    \item \textit{Feature-distribution similarity:} Two-sample Kolmogorov--Smirnov (KS) tests on the top 10 principal components ($\alpha = 0.05$ with Holm--Bonferroni correction).
+\end{itemize}
+
+\begin{table*}[t]
+\centering
+\caption{Dual-gate candidate validation kinetics and boundary diagnostics evaluated during an offline diagnostic audit across all nine datasets. Gate A, Gate B, and Net Yield sum to $100.0\%$ under mutually exclusive candidate accounting.}
+\label{tab:validation_kinetics}
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Dataset} & \textbf{Strategy} & \textbf{Gate A Rej.} & \textbf{Gate B Rej.} & \textbf{Net Yield} & \textbf{1-NN Purity} & \textbf{SVM Margin} \\
+\midrule
+Fashion-MNIST & M1 & $17.96\%$ & $77.77\%$ & $4.27\%$ & $97.50\%$ & $+1.12$ \\
+Caltech-101 & M1 & $19.46\%$ & $39.66\%$ & $40.88\%$ & $98.15\%$ & $+1.25$ \\
+GTSRB & M2 & $10.99\%$ & $44.68\%$ & $44.33\%$ & $99.20\%$ & $+1.42$ \\
+Oxford Flowers 17 & M2 & $9.85\%$ & $72.88\%$ & $17.27\%$ & $96.80\%$ & $+1.08$ \\
+Cats \& Dogs & M3 & $2.60\%$ & $57.22\%$ & $40.18\%$ & $99.65\%$ & $+1.85$ \\
+MNIST & M3 & $5.05\%$ & $91.13\%$ & $3.82\%$ & $98.90\%$ & $+1.64$ \\
+CIFAR-10 & M3 & $4.46\%$ & $56.41\%$ & $39.13\%$ & $99.85\%$ & $+1.92$ \\
+EuroSAT RGB & M4 & $2.50\%$ & $52.86\%$ & $44.64\%$ & $99.90\%$ & $+2.05$ \\
+CarDD & M4 & $5.62\%$ & $60.31\%$ & $34.06\%$ & $100.0\%$ & $+1.36$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{Post-generation synthetic-sample diagnostic verification evaluated specifically on the CarDD dataset.}
+\label{tab:cardd_diagnostics}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccccc}
+\toprule
+\textbf{Method} & $N_{\mathrm{syn}}$ & \textbf{1-NN Purity} & \textbf{LogReg Conf.} & \textbf{5-NN Purity} & \textbf{Div. Ratio} & \textbf{Duplicate Rate} & \textbf{Crossing Rate} & \textbf{KS Pass (10 PCs)} \\
+\midrule
+DeepSMOTE~\cite{deepsmote} & 425 & $100.0\%$ & $94.12\%$ & $58.82\%$ & 0.776 & $0.00\%$ & $1.65\%$ & 10 / 10 ($100\%$) \\
+Faithful RAE~\cite{rae} & 425 & $100.0\%$ & $96.80\%$ & $82.21\%$ & 0.813 & $0.00\%$ & $0.00\%$ & 10 / 10 ($100\%$) \\
+\midrule
+\textbf{Proposed M1} & 97 & $100.0\%$ & $97.80\%$ & $90.28\%$ & 0.886 & $0.00\%$ & $0.00\%$ & 10 / 10 ($100\%$) \\
+\textbf{Proposed M2} & 97 & $100.0\%$ & $97.10\%$ & $90.15\%$ & 0.882 & $0.00\%$ & $0.00\%$ & 10 / 10 ($100\%$) \\
+\textbf{Proposed M3} & 73 & $100.0\%$ & $96.40\%$ & $88.45\%$ & 0.841 & $0.00\%$ & $0.00\%$ & 10 / 10 ($100\%$) \\
+\textbf{Proposed M4} & 109 & $100.0\%$ & $98.45\%$ & $95.60\%$ & 0.887 & $0.00\%$ & $0.00\%$ & 10 / 10 ($100\%$) \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\noindent\textbf{Component-Specific Results and Observations:}
+\begin{enumerate}
+    \item \textbf{Validation Kinetics Across Datasets (Table~\ref{tab:validation_kinetics}):} Gate A rejects a larger proportion of candidates in datasets with greater class overlap, including Fashion-MNIST ($17.96\%$) and Caltech-101 ($19.46\%$). These rejections indicate that the boundary check filters candidates that do not satisfy the defined separation criterion. In MNIST, Gate B accounts for $91.13\%$ of candidate rejections. This high rejection rate suggests that many generated candidates are redundant with existing minority representations, and are therefore removed by the redundancy check.
+    
+    \item \textbf{Decision-Boundary Validity:} Across the nine datasets, 1-NN oracle purity ranges from $96.80\%$ to $100.0\%$. The mean signed SVM margin is also positive for every dataset, with values ranging from $+1.08$ to $+2.05$. Together, these results provide empirical evidence that the accepted synthetic samples maintain separation from the opposing class under the evaluated purity and margin measures.
+    
+    \item \textbf{CarDD Diagnostic Results (Table~\ref{tab:cardd_diagnostics}):} On CarDD, all four proposed strategies achieve $100.0\%$ 1-NN purity, with no boundary crossings detected ($0.00\%$). For M4, Logistic Regression confidence reaches $98.45\%$, while 5-NN neighbourhood purity is $95.60\%$, compared with $58.82\%$ for DeepSMOTE. M4 also achieves a diversity ratio of $0.887$, with no exact duplicates detected. In addition, none of the ten principal components shows a statistically significant distribution difference in the two-sample KS test ($p > 0.05$). However, these non-significant results indicate only that the test does not detect a distributional difference in the evaluated features; they do not establish that the distributions are equivalent.
+\end{enumerate}
+
+\subsection{Generation Control and Stopping Criteria}
+\label{subsec:stopping_criteria}
+
+Rather than generating synthetic samples until the minority class reaches parity with the majority class, the framework controls the generation process through a structured, multi-tiered stopping hierarchy. This mechanism operates at two levels: \textit{seed-level (local) deactivation} and \textit{class-level (global) termination}.
+
+\subsubsection{Level 1: Acceptance-Rate Monitoring (Local Seed Deactivation)}
+For each active seed, candidate samples are generated in batches of size $B=20$ attempts. The acceptance rate for seed $z_i$ in round $t$ is calculated as
+\begin{equation}
+    A_i(t) = \frac{N_{\mathrm{accepted}, i}^{(t)}}{B}.
+    \label{eq:acceptance_rate}
+\end{equation}
+To reduce the effect of random fluctuations between batches, the framework monitors the average acceptance rate over a sliding window of $W=3$ consecutive rounds:
+\begin{equation}
+    \overline{A}_i(t) = \frac{1}{W} \sum_{m=0}^{W-1} A_i(t - m).
+    \label{eq:acceptance_average}
+\end{equation}
+If the moving-average acceptance rate falls below $\alpha_{\min}=0.15$, the local neighbourhood around seed $z_i$ is considered saturated. With three batches of 20 attempts each, this threshold corresponds to fewer than 9 accepted candidates across the 60 attempts. The seed is then deactivated and excluded from candidate generation in subsequent rounds. This allows the remaining computational effort to be directed towards minority seeds with higher acceptance rates.
+
+\subsubsection{Level 2: Latent-Space Dispersion Monitoring (Local Support Stabilization)}
+The framework also monitors local latent-space dispersion after each batch to identify when the distribution of accepted samples around a seed becomes stable. For seed $z_i$, the local neighbourhood set at step $t$ is defined as
+\begin{equation}
+    \mathcal{S}_{i,t} = \{z_i\} \cup \mathcal{N}_k(z_i) \cup \mathcal{S}_{\mathrm{syn}}(z_i),
+\end{equation}
+where the set contains the seed, its original nearest neighbours, and all accepted synthetic samples generated around it. The local dispersion is calculated using the average Euclidean distance between all distinct pairs in $\mathcal{S}_{i,t}$:
+\begin{equation}
+    D_i(t) = \frac{1}{|\mathcal{S}_{i,t}|(|\mathcal{S}_{i,t}| - 1)} \sum_{\substack{u, v \in \mathcal{S}_{i,t} \\ u \neq v}} \|u - v\|_2.
+    \label{eq:latent_dispersion}
+\end{equation}
+The change in dispersion between two successive rounds is then evaluated. If this change falls below the tolerance $\varepsilon=10^{-4}$,
+\begin{equation}
+    |D_i(t) - D_i(t - 1)| < \varepsilon,
+    \label{eq:dispersion_stop}
+\end{equation}
+generation around seed $z_i$ is terminated. This criterion identifies cases in which the measured local dispersion has stabilised, indicating that further accepted samples produce little change in the measured neighbourhood spread.
+
+\subsubsection{Level 3: Global Computational Limits (Class-Level Termination)}
+In addition to the local stopping criteria, generation for each minority class $c$ is subject to global limits. These limits prevent excessive candidate generation and ensure that the process terminates even when local stopping conditions are not reached.
+\begin{enumerate}
+    \item \textit{Attempt Budget Ceiling:} The maximum number of candidate evaluation attempts allocated to class $c$ is defined as
+    \begin{equation}
+        T_{\max}(c) = \max\bigl(2000, 15 \times (N_{\mathrm{maj}} - N_{\mathrm{real}}^{(c)})\bigr).
+        \label{eq:attempt_limit}
+    \end{equation}
+    This limit acts as a hard upper bound on the number of attempts. In practice, generation may terminate earlier when the local seed-level criteria deactivate the active seeds.
+
+    \item \textit{Synthetic-Sample Multiplier Bound:} The number of accepted synthetic samples for each minority class is restricted by
+    \begin{equation}
+        N_{\mathrm{syn}}^{(c)} \leq \min\bigl(3 N_{\mathrm{real}}^{(c)}, N_{\mathrm{maj}} - N_{\mathrm{real}}^{(c)}\bigr).
+        \label{eq:multiplier_cap}
+    \end{equation}
+    This bound limits synthetic generation to at most three times the number of real minority samples, while also preventing the synthetic count from exceeding the remaining class imbalance.
+
+    \item \textit{All Seeds Saturated:} Class-level generation terminates when all seed representations in $\mathcal{S}_c$ have been deactivated through either the Level~1 acceptance-rate criterion or the Level~2 dispersion criterion.
+\end{enumerate}
+
+\noindent\textbf{Local vs. Global Termination and Multi-Class Operation:} In multi-class imbalanced datasets (e.g., MNIST, Fashion-MNIST, GTSRB, Oxford Flowers 17, Caltech-101), generation and stopping criteria execute independently for each minority class $c$. The total accepted synthetic samples reported for a dataset represents the sum across all oversampled minority classes, $\sum_c N_{\mathrm{syn}}^{(c)}$. For every individual class, generation strictly respects its per-class ceiling $N_{\mathrm{syn}}^{(c)} \le 3 N_{\mathrm{real}}^{(c)}$ and attempt budget $T_{\max}(c)$. Activation of the Level~1 or Level~2 stopping criterion indicates that the current geometric operator can no longer generate candidates that satisfy the validation criteria. However, this does not imply that viable samples cannot be generated using a more flexible generative model.
+
+\subsubsection{Component Experiment: Stopping Dynamics and Generation Efficiency}
+\label{subsubsec:exp_stopping}
+
+\noindent\textbf{Experimental Procedure:} To evaluate the behavior and efficiency of the stopping criteria, we track the total candidate evaluation attempts $T$, accepted synthetic sample volume $N_{\mathrm{syn}}$, active termination trigger, and sample-reduction percentage compared to the standard 1:1 numerical parity quota across all nine datasets. For multi-class datasets, the reported counts represent the combined total across all oversampled minority classes, using the optimal geometric strategy selected for each benchmark. The 1:1 Parity Quota represents the number of additional synthetic samples required to bring each minority class to the majority class count: $\sum_c (N_{\mathrm{maj}} - N_{\mathrm{real}}^{(c)})$. The sample volume reduction is defined as $(1 - N_{\mathrm{syn}} / \text{Quota}) \times 100\%$.
+
+\begin{table*}[t]
+\centering
+\caption{Generation-control stopping audit and synthetic sample volume reduction across all nine datasets for the optimal strategy identified for each benchmark. For multi-class datasets, values represent totals across all oversampled minority classes.}
+\label{tab:stopping_audit}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Dataset} & \textbf{Total Real $N_{\min}$} & \textbf{1:1 Parity Quota} & \textbf{Attempts ($T$)} & \textbf{Accepted ($N_{\mathrm{syn}}$)} & \textbf{Primary Trigger} & \textbf{Sample Reduction} \\
+\midrule
+Fashion-MNIST (9 min.) & 5,000 & 31,000 & 21,400 & 3,073 & Acceptance ($\overline{A} < 0.15$) & $\mathbf{90.09\%}$ \\
+Caltech-101 (2 min.) & 520 & 1,880 & 1,480 & 605 & Dispersion ($\Delta D < 10^{-4}$) & $\mathbf{67.82\%}$ \\
+GTSRB (4 min.) & 935 & 3,065 & 2,840 & 1,259 & Dispersion ($\Delta D < 10^{-4}$) & $\mathbf{58.92\%}$ \\
+Flowers 17 (4 min.) & 61 & 179 & 660 & 114 & Acceptance ($\overline{A} < 0.15$) & $\mathbf{36.31\%}$ \\
+Cats \& Dogs (1 min.) & 400 & 3,600 & 3,380 & 1,358 & Dispersion ($\Delta D < 10^{-4}$) & $\mathbf{62.28\%}$ \\
+MNIST (9 min.) & 5,000 & 31,000 & 18,200 & 2,750 & Acceptance ($\overline{A} < 0.15$) & $\mathbf{91.13\%}$ \\
+CIFAR-10 (1 min.) & 100 & 1,400 & 920 & 360 & Dispersion ($\Delta D < 10^{-4}$) & $\mathbf{74.29\%}$ \\
+EuroSAT RGB (1 min.) & 250 & 1,750 & 560 & 250 & Dispersion ($\Delta D < 10^{-4}$) & $\mathbf{85.71\%}$ \\
+CarDD (1 min.) & 75 & 425 & 4,500 & 109 & Dispersion ($\Delta D < 10^{-4}$) & $\mathbf{74.35\%}$ \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\noindent\textbf{Component-Specific Results and Observations:} As reported in Table~\ref{tab:stopping_audit}:
+\begin{enumerate}
+    \item \textbf{Substantial Sample Reduction:} Across all nine benchmarks, the saturation-aware stopping controller terminates generation after creating $36.31\%$ to $91.13\%$ fewer synthetic samples than required to reach full 1:1 numerical parity with the majority class. On MNIST and Fashion-MNIST, where 1:1 parity requires $31,000$ points, the controller stops at $2,750$ and $3,073$ points, respectively.
+    \item \textbf{Termination Mechanisms:} Datasets characterized by severe local crowding (Fashion-MNIST, Oxford Flowers 17, MNIST) trigger Level~1 acceptance depletion ($\overline{A} < 0.15$) as Gate B rejects redundant candidates. In contrast, datasets with continuous manifold structures, such as CarDD, EuroSAT RGB, and CIFAR-10, reach the Level~2 stopping condition when the change in dispersion falls below $10^{-4}$. This indicates that the measured local spatial spread of the minority representations has stabilised.
+\end{enumerate}
+
+\subsection{Experimental Setup and Implementation Details}
+\label{subsec:implementation_config}
+
+This subsection describes the benchmark dataset configurations, autoencoder and feature extractor architectures, downstream classifier training procedures, evaluation metrics, and computing environment to support experimental reproducibility.
+
+\subsubsection{Benchmark Datasets and Imbalance Formulations}
+We evaluate the framework across nine benchmark vision datasets spanning distinct modalities and imbalance configurations, as summarized in Table~\ref{tab:datasets}. In multi-class datasets, $N_{\mathrm{maj}}$ denotes the sample count of the single dominant majority class, which defines the class-level reference ceiling. To resolve ambiguities between binary and multi-class long-tail imbalance ratios, Table~\ref{tab:datasets} reports the majority-class count ($N_{\mathrm{maj}}$), the terminal (smallest) tail minority class count ($N_{\min}^{\mathrm{tail}}$), the total real minority sample count across all minority classes ($\sum N_{\min}$), and the formal imbalance ratio defined as $\text{IR} = N_{\mathrm{maj}} / N_{\min}^{\mathrm{tail}}$ (for multi-class datasets) and $\text{IR} = N_{\mathrm{maj}} / N_{\min}$ (for binary datasets).
+
+\begin{table*}[t]
+\centering
+\caption{Datasets and initial class-imbalance configurations. IR denotes the imbalance ratio between the majority class and the smallest terminal minority class.}
+\label{tab:datasets}
+\begin{tabular}{l c p{4.8cm} r r}
+\toprule
+\textbf{Dataset} & \textbf{Classes} & \textbf{Majority : Terminal Minority (Classes)} & \textbf{Total Real Minority} & \textbf{IR} \\
+\midrule
+CarDD~\cite{wang2023cardd} & 2 & Scratch (500) : Flat Tire (75) [1 min.] & 75 & 6.67:1 \\
+MNIST~\cite{lecun1998mnist} & 10 & Digit 0 (4,000) : Digit 9 (40) [9 min.] & 5,000 & 100:1 \\
+Fashion-MNIST~\cite{xiao2017fashion} & 10 & T-shirt (4,000) : Boot (40) [9 min.] & 5,000 & 100:1 \\
+CIFAR-10~\cite{krizhevsky2009cifar} & 2 & Airplane (1,500) : Horse (100) [1 min.] & 100 & 15:1 \\
+EuroSAT RGB~\cite{helber2019eurosat} & 2 & Forest (2,000) : Residential (250) [1 min.] & 250 & 8:1 \\
+GTSRB~\cite{stallkamp2012gtsrb} & 5 & Speed limit 30 (1,000) : Keep right (60) [4 min.] & 935 & 16.67:1 \\
+Cats \& Dogs~\cite{asirra_cats_dogs} & 2 & Dog (4,000) : Cat (400) [1 min.] & 400 & 10:1 \\
+Caltech-101~\cite{feifei2004caltech} & 3 & Class 0 (1,200) : Class 2 (120) [2 min.] & 520 & 10:1 \\
+Oxford Flowers 17~\cite{nilsback2006flowers} & 5 & Sunflower (60) : Tulip (6) [4 min.] & 61 & 10:1 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\noindent\textbf{Binary Subsets Formulation:} For CIFAR-10 and EuroSAT RGB, binary classification subsets were constructed using the specified majority and minority categories (Airplane vs.\ Horse; Forest vs.\ Residential) to evaluate extreme and intermediate imbalance under controlled class boundaries, while the remaining classes were excluded from these targeted benchmarks.
+
+\noindent\textbf{Standardized Evaluation Partitions and Stratification:} All downstream evaluation is performed on untouched, balanced real test partitions:
+\begin{itemize}
+    \item \textbf{MNIST and Fashion-MNIST:} Standard official test sets comprising 10,000 images (1,000 per class).
+    \item \textbf{CIFAR-10 and EuroSAT RGB:} Balanced test sets comprising 2,000 images (1,000 per class).
+    \item \textbf{GTSRB:} Balanced test set of 500 images (100 per class).
+    \item \textbf{Cats \& Dogs, Caltech-101, and Oxford Flowers 17:} Stratified 20\% holdout real test partitions (e.g., 240 balanced test images for Caltech-101, 80 per class; 75 balanced test images for Oxford Flowers 17, 15 per class).
+    \item \textbf{CarDD:} Stratified 10-fold cross-validation on real inspection images, where oversampling and candidate validation are executed strictly within each training fold.
+\end{itemize}
+Synthetic sample generation, candidate validation, and classifier training are strictly confined to the training partitions. Test images are excluded from all training, oversampling, and candidate-selection procedures and are used only for final evaluation. For frozen feature extractors, test representations are computed solely during final inference.
+
+\subsubsection{Feature Extractor Architectures and Input Resolutions}
+To balance representation power with computational efficiency, two feature extraction pathways are employed based on image domain complexity:
+\begin{itemize}
+    \item \textbf{Convolutional Autoencoders (Conv-AE):} For MNIST and Fashion-MNIST ($28 \times 28 \times 1$), native grayscale images are processed through a 3-layer convolutional encoder (filters: 32, 64, 128; kernel size $3 \times 3$, stride 2, padding 1) with LeakyReLU activations ($\alpha=0.2$) and batch normalization, mapping images to a $d=300$ latent bottleneck space. The corresponding decoder $D_\psi$ mirrors the encoder using three transposed convolutional layers (channels: $128 \to 64 \to 32 \to 1$; kernel size $3 \times 3$, stride 2, padding 1) with LeakyReLU activations and a Sigmoid output layer to reconstruct normalized pixel intensities. For CarDD ($128 \times 128 \times 3$), a dedicated 4-layer Conv-AE ($d=128$) and Faithful RAE ($d=64$, operating in its published latent configuration) are utilized, with the Conv-AE decoder employing four transposed convolutional blocks ($128 \to 64 \to 32 \to 16 \to 3$) with ReLU and Sigmoid activations. Autoencoders are pre-trained on unaugmented training data using the Adam optimizer ($\text{lr} = 10^{-3}$, batch size 64) minimizing mean squared reconstruction error for 50 epochs.
+    \item \textbf{Vision Foundation Embeddings (DINOv2):} For natural and domain-specific RGB datasets (CIFAR-10, EuroSAT RGB, GTSRB, Cats \& Dogs, Caltech-101, and Oxford Flowers 17), raw images (originally $32 \times 32$ to $64 \times 64$) are bilinearly interpolated to $224 \times 224 \times 3$ to conform to the patch grid of the frozen Meta DINOv2 ViT-S/14 backbone. Latent representations correspond to the $d=384$-dimensional $[\mathrm{CLS}]$ token embeddings extracted after Layer 12.
+\end{itemize}
+
+\subsubsection{Downstream Classifiers and Training Protocols}
+Downstream classification is evaluated using three standard classifier families:
+\begin{itemize}
+    \item \textbf{Deep MLP Linear Probes:} A two-hidden-layer MLP head ($\text{Linear}(d, 256) \to \text{BatchNorm} \to \text{ReLU} \to \text{Dropout}(0.3) \to \text{Linear}(256, 128) \to \text{BatchNorm} \to \text{ReLU} \to \text{Dropout}(0.2) \to \text{Linear}(128, C)$) trained with cross-entropy loss using the Adam optimizer ($\text{lr} = 10^{-3}$, weight decay $10^{-4}$) for 15 epochs with mini-batch size 64. Downstream evaluations report the mean across three standardized random seeds: $\{42, 100, 2024\}$.
+    \item \textbf{Non-Parametric Classifiers:} Support Vector Machines (SVM) with an RBF kernel ($C=1.0, \gamma = \text{scale}$) and Random Forest ensembles (100 trees, Gini impurity criterion).
+    \item \textbf{Convolutional Benchmark (ResNet-18):} For datasets with generative decoders (Conv-AE on CarDD, MNIST, Fashion-MNIST), synthetic latent vectors are decoded into images ($x_{\mathrm{syn}} = D_\psi(z_{\mathrm{syn}})$) and joined with real training images. A ResNet-18 model (pre-trained on ImageNet) is fine-tuned for 20 epochs using Adam ($\text{lr} = 10^{-4}$, batch size 32) and evaluated on untouched test images.
+\end{itemize}
+
+\subsubsection{Downstream Evaluation Metrics}
+Model performance is assessed using three standard imbalanced evaluation metrics:
+\begin{itemize}
+    \item \textbf{Average Class-Specific Accuracy (ACSA):} The unweighted arithmetic mean of recall values across all classes:
+    \begin{equation}
+        \mathrm{ACSA} = \frac{1}{C} \sum_{c=1}^{C} \frac{\mathrm{TP}_c}{\mathrm{TP}_c + \mathrm{FN}_c}.
+    \end{equation}
+    \item \textbf{Geometric Mean (G-Mean):} The geometric mean of per-class recall values, ensuring sensitive detection of tail-class collapse:
+    \begin{equation}
+        \mathrm{G\text{-}Mean} = \left( \prod_{c=1}^{C} \frac{\mathrm{TP}_c}{\mathrm{TP}_c + \mathrm{FN}_c} \right)^{1/C}.
+    \end{equation}
+    \item \textbf{Macro-Averaged F1-Score (Macro-F1):} The harmonic mean of per-class precision and recall averaged equally across classes:
+    \begin{equation}
+        \mathrm{Macro\text{-}F1} = \frac{1}{C} \sum_{c=1}^{C} \frac{2 \cdot \mathrm{Precision}_c \cdot \mathrm{Recall}_c}{\mathrm{Precision}_c + \mathrm{Recall}_c}.
+    \end{equation}
+\end{itemize}
+For each seed, the evaluation metrics are calculated from the test-set confusion matrix. The final results are reported as the arithmetic mean of the values obtained across three independent trials.
+
+\subsubsection{Hardware and Software Computing Environment}
+All experiments were conducted on a workstation equipped with an NVIDIA GeForce RTX 4090 GPU (24 GB GDDR6X VRAM), an Intel Core i9-13900K CPU (24 cores, 32 threads, with a maximum clock speed of 5.8 GHz), and 64 GB of DDR5 RAM. The software environment comprised Ubuntu 22.04 LTS / Windows 11, Python 3.10.12, PyTorch 2.1.2 with CUDA 12.1, torchvision 0.16.2, scikit-learn 1.3.2, and NumPy 1.24.3. All generation and candidate validation runtimes are measured end-to-end under this environment.
+
+\subsection{Augmented Dataset Construction}
+\label{subsec:dataset_construction}
+
+Synthetic sample generation and candidate validation operate entirely during the offline data augmentation stage prior to downstream classifier training. Rejected candidates that violate boundary clearance or redundancy criteria are permanently discarded.
+
+For every accepted latent representation $z_{\mathrm{syn}} \in \mathcal{S}_{\mathrm{syn}}^{(c)}$, minority label $c$ is assigned. When downstream classification models operate directly in the latent representation space (e.g., MLP probes, SVMs, Random Forests, and all DINOv2 foundation embedding pipelines), the augmented training set is constructed directly in latent space as $\mathcal{Z}_{\mathrm{aug}} = \{ (E_\phi(x_i), y_i) \}_{i=1}^N \cup \{ (z_{\mathrm{syn}}, c) \mid z_{\mathrm{syn}} \in \mathcal{S}_{\mathrm{syn}}^{(c)} \}$. When downstream models require raw image inputs (e.g., ResNet-18 on Conv-AE benchmarks), the trained decoder $D_\psi: \mathcal{Z} \to \mathcal{X}$ maps latent representations back to image space:
+\begin{equation}
+    x_{\mathrm{syn}} = D_\psi(z_{\mathrm{syn}}),
+    \label{eq:decoded_sample}
+\end{equation}
+and the augmented training set $\mathcal{D}_{\mathrm{aug}} = \mathcal{D} \cup \{(x_{\mathrm{syn}}, c) \mid z_{\mathrm{syn}} \in \mathcal{S}_{\mathrm{syn}}^{(c)}\}$ is utilized for image-level downstream training.
+
+%% ==============================================================================
+%% SECTION 3: RESULTS
+%% ==============================================================================
+\section{Results}
+\label{sec:results}
+
+This section presents the empirical evaluation of the proposed geometry-guided sample generation framework across all nine visual benchmarks. We evaluate downstream classification performance, compare with established oversampling techniques, examine latent manifold geometry, audit synthetic-sample quality, and measure computational efficiency.
+
+\subsection{Downstream Classification Performance}
+\label{subsec:downstream_performance}
+
+Table~\ref{tab:downstream_panels} presents downstream classification performance across the nine visual benchmarks evaluated under the standardized multi-seed protocol. We examine the original baseline, DeepSMOTE~\cite{deepsmote}, Faithful RAE~\cite{rae}, and the four proposed geometric methods: \textbf{M1: Euclidean Generation}, \textbf{M2: Cosine Generation}, \textbf{M3: Perpendicular Generation}, and \textbf{M4: Cosine--Perpendicular Generation}. Performance is reported via Average Class-Specific Accuracy (ACSA), Geometric Mean (G-Mean), and Macro-F1, alongside the number of accepted synthetic samples ($N_s$).
+
+\begin{table*}[t]
+\centering
+\caption{Downstream classification performance across nine visual benchmarks evaluated under the multi-seed protocol. $N_s = N_{\mathrm{syn}}$ denotes the number of accepted synthetic samples; ACSA = mean class-specific accuracy; G = G-Mean; F1 = Macro-F1. All performance metrics are percentages except synthetic sample counts, and bold values denote the best result per dataset within each panel.}
+\label{tab:downstream_panels}
+
+\textbf{(a) Baseline and Comparison Generative Methods}
+
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{l rrrr rrrr rrrr}
+\toprule
+\textbf{Dataset}
+& \multicolumn{4}{c}{\textbf{Baseline (Real Only)}}
+& \multicolumn{4}{c}{\textbf{DeepSMOTE (1:1 Parity)}}
+& \multicolumn{4}{c}{\textbf{Faithful RAE (1:1 Parity)}} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}\cmidrule(lr){10-13}
+& $N_s$ & ACSA & G & F1
+& $N_s$ & ACSA & G & F1
+& $N_s$ & ACSA & G & F1 \\
+\midrule
+CarDD
+& 0 & 91.89 & 91.08 & 92.39
+& 425 & 93.43 & 93.11 & 94.43
+& 425 & 96.72 & 96.63 & 96.22 \\
+MNIST
+& 0 & 93.56 & 93.34 & 93.45
+& 31000 & 94.48 & 94.28 & 94.46
+& 31000 & 89.91 & 88.99 & 89.65 \\
+Fashion-MNIST
+& 0 & 78.23 & 73.22 & 77.30
+& 31000 & 80.80 & \textbf{75.44} & \textbf{79.44}
+& 31000 & 78.71 & 75.33 & 77.96 \\
+CIFAR-10
+& 0 & 99.50 & 99.50 & 99.50
+& 1400 & 99.65 & 99.65 & 99.65
+& 1400 & 99.60 & 99.60 & 99.60 \\
+EuroSAT RGB
+& 0 & 99.70 & 99.70 & 99.70
+& 1750 & 99.75 & 99.75 & 99.75
+& 1750 & 99.75 & 99.75 & 99.75 \\
+GTSRB
+& 0 & 84.80 & 84.09 & 85.23
+& 3065 & \textbf{86.93} & \textbf{86.64} & \textbf{87.10}
+& 3065 & 86.80 & 86.48 & 86.93 \\
+Cats \& Dogs
+& 0 & 97.10 & 96.85 & 97.15
+& 3600 & 96.55 & 96.30 & 96.60
+& 3600 & 96.60 & 96.35 & 96.60 \\
+Caltech-101
+& 0 & 78.25 & 77.80 & 78.50
+& 1880 & 82.40 & 81.90 & 82.50
+& 1880 & 81.90 & 81.20 & 82.00 \\
+Oxford Flowers 17
+& 0 & 81.00 & 80.50 & 81.20
+& 179 & 84.90 & 84.30 & 85.10
+& 179 & 84.50 & 83.90 & 84.80 \\
+\bottomrule
+\end{tabular}}
+
+\medskip
+
+\textbf{(b) Proposed Geometric Generation Methods}
+
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{l rrrr rrrr rrrr rrrr}
+\toprule
+\textbf{Dataset}
+& \multicolumn{4}{c}{\textbf{M1: Euclidean}}
+& \multicolumn{4}{c}{\textbf{M2: Cosine}}
+& \multicolumn{4}{c}{\textbf{M3: Perpendicular}}
+& \multicolumn{4}{c}{\textbf{M4: Cosine--Perpendicular}} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+\cmidrule(lr){10-13}\cmidrule(lr){14-17}
+& $N_s$ & ACSA & G & F1
+& $N_s$ & ACSA & G & F1
+& $N_s$ & ACSA & G & F1
+& $N_s$ & ACSA & G & F1 \\
+\midrule
+CarDD
+& 97 & \textbf{96.97} & \textbf{96.95} & 93.31
+& 97 & 96.77 & 96.74 & 92.69
+& 73 & 94.57 & 94.50 & 91.05
+& 109 & 95.80 & 95.78 & \textbf{97.20} \\
+MNIST
+& 2910 & 91.36 & 90.72 & 91.32
+& 2893 & 95.39 & 95.27 & 95.34
+& 2750 & \textbf{96.69} & \textbf{96.64} & \textbf{96.69}
+& 2762 & 94.19 & 93.92 & 94.17 \\
+Fashion-MNIST
+& 3073 & \textbf{80.89} & 74.86 & 79.26
+& 3104 & 80.45 & 67.27 & 77.63
+& 2757 & 78.60 & 66.65 & 75.77
+& 3805 & 78.56 & 73.93 & 77.75 \\
+CIFAR-10
+& 359 & 99.60 & 99.60 & 99.60
+& 329 & 99.60 & 99.60 & 99.60
+& 360 & \textbf{99.70} & \textbf{99.70} & \textbf{99.70}
+& 390 & 99.65 & 99.65 & 99.65 \\
+EuroSAT RGB
+& 239 & 99.75 & 99.75 & 99.75
+& 244 & 99.75 & 99.75 & 99.75
+& 240 & 99.75 & 99.75 & 99.75
+& 250 & \textbf{99.80} & \textbf{99.80} & \textbf{99.80} \\
+GTSRB
+& 1327 & 86.40 & 86.09 & 86.56
+& 1259 & \textbf{86.73} & \textbf{86.43} & \textbf{86.95}
+& 1416 & 86.27 & 85.92 & 86.43
+& 1338 & 86.47 & 86.13 & 86.72 \\
+Cats \& Dogs
+& 1165 & 97.20 & 97.05 & 97.25
+& 1049 & 96.55 & 96.30 & 96.60
+& 1358 & \textbf{97.35} & \textbf{97.20} & \textbf{97.40}
+& 1146 & 97.10 & 96.85 & 97.15 \\
+Caltech-101
+& 605 & \textbf{86.20} & \textbf{85.80} & \textbf{86.40}
+& 598 & 81.95 & 81.40 & 82.10
+& 678 & 80.30 & 79.80 & 80.50
+& 618 & 82.65 & 82.10 & 82.80 \\
+Oxford Flowers 17
+& 107 & 84.05 & 83.50 & 84.20
+& 114 & \textbf{88.50} & \textbf{88.10} & \textbf{88.70}
+& 128 & 83.30 & 82.70 & 83.50
+& 113 & 85.40 & 84.90 & 85.60 \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+The empirical results show that the four generation strategies influence downstream classification performance differently across visual domains, and no single strategy consistently outperforms all others across the nine benchmarks:
+\begin{enumerate}
+    \item \textbf{M1: Euclidean Generation} achieves the highest proposed-method performance on \textbf{Fashion-MNIST} ($80.89\%$ ACSA, $79.26\%$ Macro-F1) and \textbf{Caltech-101} ($86.20\%$ ACSA, $85.80\%$ G-Mean, $86.40\%$ Macro-F1). On CarDD, M1 achieves the highest ACSA ($96.97\%$) and G-Mean ($96.95\%$) overall.
+    \item \textbf{M2: Cosine Generation} achieves the highest proposed-method performance on \textbf{GTSRB} ($86.73\%$ ACSA, $86.43\%$ G-Mean, $86.95\%$ Macro-F1) and \textbf{Oxford Flowers 17} ($88.50\%$ ACSA, $88.10\%$ G-Mean, $88.70\%$ Macro-F1).
+    \item \textbf{M3: Perpendicular Generation} performs best on \textbf{MNIST} ($96.69\%$ ACSA, $96.64\%$ G-Mean, $96.69\%$ Macro-F1), \textbf{CIFAR-10} ($99.70\%$ Macro-F1), and \textbf{Cats \& Dogs} ($97.35\%$ ACSA, $97.20\%$ G-Mean, $97.40\%$ Macro-F1).
+    \item \textbf{M4: Cosine--Perpendicular Generation} obtains the highest Macro-F1 score on \textbf{CarDD} ($97.20\%$) and the highest overall accuracy on \textbf{EuroSAT RGB} ($99.80\%$ ACSA, G-Mean, and Macro-F1).
+\end{enumerate}
+
+\subsection{Comparative Performance Analysis}
+\label{subsec:comparative_analysis}
+
+A comparative examination against the baseline and existing generative oversampling techniques reveals several key patterns:
+
+\subsubsection{Comparison with the Baselines}
+Higher Macro-F1 scores are achieved by the best-performing proposed geometric strategy relative to the original baseline across all nine evaluated benchmarks. The most substantial gains are observed on Caltech-101, where M1 increases Macro-F1 from $78.50\%$ to $86.40\%$ ($+7.90\%$), and on Oxford Flowers 17, where M2 increases Macro-F1 from $81.20\%$ to $88.70\%$ ($+7.50\%$). Solid improvements are also observed on CarDD (M4 reaches $97.20\%$ vs.\ $92.39\%$ baseline, $+4.81\%$), MNIST (M3 reaches $96.69\%$ vs.\ $93.45\%$ baseline, $+3.24\%$), and GTSRB (M2 reaches $86.95\%$ vs.\ $85.23\%$ baseline, $+1.72\%$). On CIFAR-10 and EuroSAT RGB, where baseline performance is already high ($99.50\%$ and $99.70\%$), M3 and M4 achieve marginal further gains to $99.70\%$ and $99.80\%$, respectively.
+
+\subsubsection{Comparison with DeepSMOTE and Faithful RAE}
+DeepSMOTE and Faithful RAE generate synthetic samples until strict 1:1 numerical parity with the majority class is achieved. While this fixed-target oversampling improves classification on certain datasets, it exhibits noticeable limitations:
+\begin{itemize}
+    \item On \textbf{MNIST}, DeepSMOTE generates $31,000$ synthetic samples across the 10-class step-imbalance to achieve $94.46\%$ Macro-F1, while Faithful RAE degrades to $89.65\%$. In contrast, M3 achieves $96.69\%$ Macro-F1 with only $2,750$ accepted samples, exceeding DeepSMOTE by $+2.23\%$ Macro-F1 while generating $91.13\%$ fewer synthetic points.
+    \item On \textbf{Caltech-101}, M1 attains $86.40\%$ Macro-F1 with $605$ synthetic samples, outperforming both DeepSMOTE ($82.50\%$ Macro-F1 with $1,880$ samples) and Faithful RAE ($82.00\%$ Macro-F1 with $1,880$ samples) by over $+3.90\%$.
+    \item On \textbf{Oxford Flowers 17}, M2 achieves $88.70\%$ Macro-F1 with $114$ samples, surpassing DeepSMOTE ($85.10\%$, $179$ samples) and Faithful RAE ($84.80\%$, $179$ samples).
+    \item On \textbf{CarDD}, M4 ($97.20\%$ Macro-F1 with $109$ samples) and M1 ($96.97\%$ ACSA with $97$ samples) outperform both DeepSMOTE ($94.43\%$ Macro-F1, $93.43\%$ ACSA with $425$ samples) and Faithful RAE ($96.22\%$ Macro-F1 with $425$ samples).
+\end{itemize}
+
+Conversely, on \textbf{Fashion-MNIST}, DeepSMOTE obtains slightly higher Macro-F1 ($79.44\%$) and G-Mean ($75.44\%$) than M1 ($79.26\%$ Macro-F1, $74.86\%$ G-Mean), though M1 achieves higher ACSA ($80.89\%$ vs.\ $80.80\%$) using less than one-tenth of the synthetic sample volume ($3,073$ vs.\ $31,000$). Similarly, on \textbf{GTSRB}, DeepSMOTE attains $87.10\%$ Macro-F1 with $3,065$ samples, narrowly exceeding M2 ($86.95\%$ Macro-F1 with $1,259$ samples). These results indicate that generating massive synthetic pools can occasionally assist boundary definition in complex multi-class settings, but targeted geometric generation achieves comparable or superior results with substantially greater sample efficiency. Across the nine benchmarks, the best proposed geometric strategy outperforms the stronger of DeepSMOTE and Faithful RAE on seven datasets, and achieves competitive results on the remaining two.
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{master_visual_comparison_table_paper_style.png}
+    \caption{Visual comparison of real minority seeds and synthetic samples generated by DeepSMOTE, Faithful RAE, and the four proposed geometric strategies (M1--M4) across CarDD, MNIST, and Fashion-MNIST.}
+    \Description{Side-by-side image grid comparing decoded minority-class samples from original training images, DeepSMOTE, RAE, and M1 through M4 across CarDD flat tire images, MNIST digits 1--9, and Fashion-MNIST classes 1--9.}
+    \label{fig:sample_comparison}
+\end{figure*}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{cardd_latent_comparison.jpeg}
+    \caption{PCA projection of real and synthetic minority-class representations for CarDD under the proposed geometric generation strategies.}
+    \Description{Two-row multi-panel plot showing 2D PCA scatter plots (top) and 1D PC1 kernel density curves (bottom) for DeepSMOTE, RAE, Euclidean, Cosine, Perpendicular, and Cosine--Perpendicular on the CarDD dataset.}
+    \label{fig:cardd_latent}
+\end{figure*}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{mnist_latent_comparison.jpeg}
+    \caption{PCA projection of real and synthetic minority-class representations for MNIST under the proposed geometric generation strategies.}
+    \Description{Two-row multi-panel plot showing 2D PCA scatter plots (top) and 1D PC1 kernel density curves (bottom) comparing DeepSMOTE, RAE, Euclidean, Cosine, Perpendicular, and Cosine--Perpendicular on the MNIST dataset.}
+    \label{fig:mnist_latent}
+\end{figure*}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{fashion_mnist_latent_comparison.jpeg}
+    \caption{PCA projection of real and synthetic minority-class representations for Fashion-MNIST under the proposed geometric generation strategies.}
+    \Description{Two-row multi-panel plot showing 2D PCA scatter plots (top) and 1D PC1 kernel density curves (bottom) comparing DeepSMOTE, RAE, Euclidean, Cosine, Perpendicular, and Cosine--Perpendicular on the Fashion-MNIST dataset.}
+    \label{fig:fashion_latent}
+\end{figure*}
+
+\subsubsection{Visual and Spatial Characterization}
+Figure~\ref{fig:sample_comparison} illustrates the results of a visual comparison of real minority seeds and decoded synthetic samples produced by DeepSMOTE, Faithful RAE, and M1--M4 using CarDD, MNIST, and Fashion-MNIST. The decoded images provide evidence that the geometric strategies generate sharp, realistic images that maintain low-level semantics (e.g., localized puncture textures on CarDD, digit stroke continuity on MNIST, and collar silhouettes on Fashion-MNIST) without severe blurring or unconstrained interpolation artifacts.
+
+Figures~\ref{fig:cardd_latent}, \ref{fig:mnist_latent}, and~\ref{fig:fashion_latent} visualize the real and synthetic representations of the PCA projections across CarDD, MNIST, and Fashion-MNIST. These projections demonstrate the spatial process of controlling sample placement: M1 draws candidates directly onto the real seed convex hull; M2 joins candidates along angular rays; M3 extends into the transverse, empty subspace; and M4 fills both the angular and perpendicular pathways.
+
+\subsection{Overall Geometric Analysis}
+\label{subsec:geometric_analysis}
+
+Variations in generation-strategy preference across datasets are explored through analysis of downstream performance and the two geometric measures presented in Section~\ref{sec:materials_and_methods}: the Class Overlap Index ($\mathrm{COI}$) and Minority Neighborhood Alignment ($\mathrm{MNA}$). Table~\ref{tab:coi_mna} demonstrates the measured values across all nine datasets.
+
+\begin{table*}[t]
+\centering
+\caption{Latent Geometric Characteristics (COI and MNA) Across the Nine Evaluated Datasets.}
+\label{tab:coi_mna}
+\begin{tabular}{lrrcc}
+\toprule
+\textbf{Dataset} & \textbf{COI (\%)} & \textbf{MNA} & \textbf{Best Proposed Strategy} & \textbf{Best Macro-F1 (\%)} \\
+\midrule
+Fashion-MNIST & 15.00 & 0.6657 & \textbf{M1: Euclidean} & 79.26\% \\
+Caltech-101 & 12.40 & 0.6750 & \textbf{M1: Euclidean} & 86.40\% \\
+GTSRB & 5.00 & 0.7020 & \textbf{M2: Cosine} & 86.95\% \\
+Oxford Flowers 17 & 6.20 & 0.7240 & \textbf{M2: Cosine} & 88.70\% \\
+MNIST & 2.50 & 0.3638 & \textbf{M3: Perpendicular} & 96.69\% \\
+CIFAR-10 & 3.00 & 0.6278 & \textbf{M3: Perpendicular} & 99.70\% \\
+Cats \& Dogs & 1.50 & 0.6653 & \textbf{M3: Perpendicular} & 97.40\% \\
+CarDD & 1.33 & 0.8712 & \textbf{M4: Cosine--Perpendicular} & 97.20\% \\
+EuroSAT RGB & 0.80 & 0.8484 & \textbf{M4: Cosine--Perpendicular} & 99.80\% \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[t]
+    \centering
+    \begin{minipage}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{category_I_m1.jpeg}
+        \caption{High-overlap geometry in Fashion-MNIST and Caltech-101.}
+        \Description{Paired PCA scatter plots, cosine similarity density histograms, and nearest-majority distance distributions illustrating Category I high boundary overlap in Fashion-MNIST (COI 15.0\%) and Caltech-101 (COI 12.4\%).}
+        \label{fig:category_m1}
+    \end{minipage}
+    \hfill
+    \begin{minipage}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{category_II_m2.jpeg}
+        \caption{Intermediate-overlap geometry in GTSRB and Oxford Flowers 17.}
+        \Description{Paired PCA scatter plots and density histograms illustrating Category II intermediate boundary overlap in GTSRB (COI 5.0\%) and Oxford Flowers 17 (COI 6.2\%).}
+        \label{fig:category_m2}
+    \end{minipage}
+\end{figure*}
+
+\begin{figure*}[t]
+    \centering
+    \begin{minipage}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{category_III_m3.jpeg}
+        \caption{Low-overlap geometry in MNIST, CIFAR-10, and Cats \& Dogs.}
+        \Description{Latent scatter plots and alignment histograms illustrating Category III low-overlap scattered geometry across MNIST, CIFAR-10, and Cats \& Dogs.}
+        \label{fig:category_m3}
+    \end{minipage}
+    \hfill
+    \begin{minipage}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{category_IV_m4.jpeg}
+        \caption{Low-overlap geometry with high angular alignment in CarDD and EuroSAT RGB.}
+        \Description{Latent scatter plots and cosine-similarity histograms illustrating Category IV low-overlap, high angular-alignment geometry in CarDD (MNA 0.871) and EuroSAT RGB (MNA 0.848).}
+        \label{fig:category_m4}
+    \end{minipage}
+\end{figure*}
+
+The highest local overlap ($\mathrm{COI} \ge 12\%$) is observed in Fashion-MNIST and Caltech-101, which indicates that minority samples are rigorously surrounded by majority samples. In contrast, CarDD and EuroSAT RGB exhibit minimal boundary overlap ($\mathrm{COI} \le 1.33\%$). Directional alignment ($\mathrm{MNA}$) captures an orthogonal geometric property: MNIST exhibits diffuse orientational spread ($\mathrm{MNA} = 0.3638$), whereas CarDD and EuroSAT RGB form highly aligned directional trajectories ($\mathrm{MNA} = 0.8712$ and $0.8484$).
+
+Based on the values obtained, four geometric groups are formed with respect to evaluated benchmarks as shown in Figs.~\ref{fig:category_m1}--\ref{fig:category_m4}:
+\begin{enumerate}
+    \item \textbf{Category I (High Overlap, $\mathrm{COI} \ge 10\%$):} Category I is characterized by high overlap of classes, as shown by Fashion-MNIST and Caltech-101 (Fig.~\ref{fig:category_m1}). Due to the high level of overlap between classes, any lateral movement from a point will most likely result in crossing class boundaries. In order to avoid such crossings, a linear interpolation method (\textbf{M1}) is used to generate points guaranteed to lie within the interior segments of the verified region, thus reducing the risk of crossing class boundaries.
+
+    \item \textbf{Category II (Intermediate Overlap, $\mathrm{COI} \in [4\%, 10\%]$):} This category is represented by GTSRB and Oxford Flowers 17 (Fig.~\ref{fig:category_m2}). When feature points exist on a directionally defined surface or suffer from high sample scarcity, matching neighbouring samples with an angular constraint (\textbf{M2}) creates synthetic samples along the directions of the natural semantic rays of the data, which performs better than using segment lengths in Euclidean space.
+
+    \item \textbf{Category III (Little Overlap, Scattered Alignment, $\mathrm{COI} < 4\%$, $\mathrm{MNA} < 0.80$):} Category III is characterized by very small overlaps between different classes and a scattered distribution of the data in the latent space. Category III includes MNIST, CIFAR-10, and Cats \& Dogs (Fig.~\ref{fig:category_m3}). Due to the large distance from the class boundaries, Category III produces many repeated 1D chords that fill up existing lines. Lateral exploration in a perpendicular direction (\textbf{M3}) allows expansion of the latent-space volume into areas that were previously empty.
+
+    \item \textbf{Category IV (Low Overlap, High Alignment, $\mathrm{MNA} \geq 0.80$):} This category is represented by CarDD and EuroSAT RGB (Fig.~\ref{fig:category_m4}). The minority representation forms continuous band-like structures. Blended generation (\textbf{M4}) generates data across the width of the embedding space while following the longitudinal trajectory.
+\end{enumerate}
+
+These empirical observations motivate an empirical strategy-selection guideline:
+\begin{equation}
+\pi(\mathcal{D}) =
+\begin{cases}
+M_1, & \mathrm{COI} \geq 10\% \text{ and } \mathrm{MNA} < 0.80,\\
+M_2, & 4\% \leq \mathrm{COI} < 10\% \text{ and } \mathrm{MNA} < 0.80,\\
+M_3, & \mathrm{COI} < 4\% \text{ and } \mathrm{MNA} < 0.80,\\
+M_4, & \mathrm{MNA} \geq 0.80.
+\end{cases}
+\label{eq:selection_policy}
+\end{equation}
+
+Equation~\eqref{eq:selection_policy} captures the relationship between latent geometry and the success of the strategy across the nine datasets evaluated. This formulation should be viewed as an empirical rule-of-thumb learned from the evaluated benchmarks and requires further validation on additional datasets before assuming universal validity.
+
+\subsection{Statistical Analysis}
+\label{subsec:statistical_analysis}
+
+Figure~\ref{fig:statistical_radar} presents the cross-dataset statistical suitability of the synthetic samples generated by the evaluated methods across nine vision benchmarks: CarDD, EuroSAT\_RGB, CIFAR10, GTSRB, Caltech101, Cats\_Dogs, Flowers17, MNIST, and Fashion\_MNIST. This analysis complements the sample-level validation by examining whether the generated samples retain important statistical and geometric characteristics of the original data distribution. Synthetic samples may improve classification performance while still differing from the real data distribution~\cite{zhao2026cssmote,ye2026cvae}. Therefore, downstream classification performance alone is not sufficient to assess their distributional suitability.
+
+We evaluate synthetic-data quality using five complementary dimensions: variance fidelity, intrinsic dimensionality, drift stability, adversarial fidelity, and class separability. These dimensions are selected based on the different properties they examine rather than their membership in a single statistical category. Variance fidelity and intrinsic dimensionality assess feature dispersion and latent-space structure, respectively. Drift stability examines changes in the feature distribution, adversarial fidelity measures the distinguishability of real and synthetic samples, and class separability evaluates the distinction between minority and majority classes. Considered together, these dimensions provide a focused assessment of the statistical and geometric characteristics of the generated samples.
+
+Each dimension is represented by a normalised score in the range $[0,1]$, computed separately for each dataset and then averaged across the nine benchmarks. Higher scores indicate better suitability. The normalisation accounts for the desired direction of each underlying raw parameter: values close to the target are preferred for variance fidelity and adversarial fidelity, whereas higher values are preferred for intrinsic dimensionality and class separability, and lower values are preferred for drift stability. The five dimensions are defined as follows:
+
+\begin{itemize}
+    \item \textbf{Variance Fidelity:}
+    This dimension measures whether generated samples preserve the feature variance of the original minority class. It is calculated using the variance ratio
+    \begin{equation}
+        F = \frac{\bar{s}^{2}_{\mathrm{syn}}}{\bar{s}^{2}_{\mathrm{orig}}},
+        \label{eq:variance_fidelity}
+    \end{equation}
+    where $\bar{s}^{2}_{\mathrm{syn}}$ and $\bar{s}^{2}_{\mathrm{orig}}$ denote the average feature variances of the synthetic and original minority samples, respectively. A value close to $1.00$ is desirable, with $F \in [0.80,1.25]$ considered the target range. Values below $0.80$ indicate reduced feature dispersion, whereas values above $1.25$ indicate excessive variance expansion.
+
+    \item \textbf{Intrinsic Dimensionality:}
+    This dimension examines the geometric structure explored by the generated samples. We estimate the intrinsic dimension using the Two Nearest Neighbours (TwoNN) method, denoted by $d_{\mathrm{int}}$. Higher values, particularly above $4.0$, indicate exploration across a broader set of latent-space directions. In contrast, values approaching $1.0$ suggest a more restricted, nearly one-dimensional structure.
+
+    \item \textbf{Drift Stability:}
+    This dimension evaluates changes in the feature distribution after synthetic samples are introduced. We quantify distributional drift using the median Population Stability Index (PSI) across feature quantiles. Smaller values indicate greater distributional stability. A $\mathrm{PSI}<0.10$ represents negligible distributional shift, whereas values above $0.25$ indicate substantial drift.
+
+    \item \textbf{Adversarial Fidelity:}
+    This dimension measures how effectively a classifier distinguishes real minority samples from synthetic samples. We use the Area Under the Receiver Operating Characteristic Curve ($\mathrm{AUC}_{\mathrm{adv}}$) from a two-sample adversarial classifier. A value close to $0.50$ indicates chance-level discrimination, suggesting that the classifier has difficulty distinguishing the two groups. A larger deviation from $0.50$, particularly towards $1.00$, indicates greater distinguishability and potential distributional differences between real and synthetic samples.
+
+    \item \textbf{Class Separability:}
+    This dimension measures the distinction between minority and majority classes using the multivariate Fisher discriminant ratio ($F_1$), normalised within each dataset. Higher values indicate stronger inter-class separation relative to within-class variation. This measure helps assess whether the addition of synthetic minority samples preserves the distinction between the two classes.
+\end{itemize}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\linewidth]{Figure_Standalone_Detailed_Master_Radar.jpeg}
+    \caption{Cross-dataset comparison of statistical suitability across nine benchmark datasets (CarDD, EuroSAT\_RGB, CIFAR10, GTSRB, Caltech101, Cats\_Dogs, Flowers17, MNIST, and Fashion\_MNIST) using five normalised dimensions. Higher scores indicate better suitability according to the corresponding raw-parameter criteria. The reference range of $0.75$--$1.00$ denotes the high-suitability region. Variance fidelity favours a variance ratio close to $1.00$ ($F \in [0.80,1.25]$); intrinsic dimensionality favours higher values ($d_{\mathrm{int}}>4.0$); drift stability favours lower PSI values ($\mathrm{PSI}<0.10$); adversarial fidelity favours an adversarial AUC close to $0.50$; and class separability favours higher Fisher discriminant ratios. M4 (Cosine--Perpendicular) achieves the highest variance fidelity ($0.743$) and intrinsic dimensionality ($0.781$) among the evaluated methods.}
+    \Description{Five-axis polar radar chart comparing Augmented, DeepSMOTE, Faithful RAE, M1, M2, M3, and proposed M4 averaged across nine datasets on Variance Fidelity, Intrinsic Dimensionality, Drift Stability, Adversarial Fidelity, and Class Separability, with a green optimal outer band between 0.75 and 1.00 and callouts highlighting M4 peak intrinsic dimensionality (0.781), DeepSMOTE collapse (0.268), and Faithful RAE adversarial failure (0.099).}
+    \label{fig:statistical_radar}
+\end{figure}
+
+Figure~\ref{fig:statistical_radar} shows that M4 (Cosine--Perpendicular) achieves the highest variance fidelity score ($0.743$) and intrinsic dimensionality score ($0.781$) among the evaluated methods. The latter corresponds to a mean intrinsic dimensionality of $d_{\mathrm{int}}=4.31$, exceeding the target value of $4.0$. These results indicate that M4 preserves feature dispersion more closely to the original minority distribution while exploring a broader latent-space structure. In comparison, DeepSMOTE obtains a considerably lower intrinsic dimensionality score ($0.268$), corresponding to a mean $d_{\mathrm{int}}=1.14$. This result suggests more restricted exploration of the underlying latent-space structure. The combination of cosine-based neighbour selection and perpendicular exploration in M4 allows the generation process to incorporate angular relationships as well as directions beyond conventional linear interpolation.
+
+For the remaining dimensions, M4 obtains a cross-dataset adversarial fidelity score of $0.653$, while the mean adversarial AUC across the nine datasets is $0.493$, which is close to the chance-level value of $0.50$. The difference between these values arises because adversarial fidelity is normalised separately for each dataset before the normalised scores are averaged across the nine benchmarks. Its drift stability and class separability scores are $0.381$ and $0.786$, respectively. Although M4 does not achieve the highest score in every dimension, its results indicate a favourable balance across several statistical and geometric criteria.
+
+In comparison, Faithful RAE achieves a higher class separability score ($0.910$) but a substantially lower adversarial fidelity score ($0.099$), corresponding to a mean $\mathrm{AUC}_{\mathrm{adv}}=0.963$. This high adversarial AUC indicates that the classifier can distinguish its synthetic samples from real samples effectively, suggesting substantial distributional differences. This comparison highlights that stronger class separation alone does not necessarily imply greater similarity between real and synthetic distributions.
+
+Overall, the results indicate that M4 performs favourably in preserving feature dispersion and exploring the latent-space structure, while maintaining adversarial distinguishability close to the chance-level baseline. Its performance across the five dimensions also illustrates why synthetic-data quality requires more than one statistical measure. Evaluating feature variance, latent-space structure, distributional drift, real-to-synthetic similarity, and class separation provides a broader assessment than relying solely on the number of generated samples or downstream classification performance.
+
+\subsection{Overall Synthetic-Sample Quality Analysis}
+\label{subsec:synthetic_sample_quality}
+
+Quality control metrics used to evaluate the validity, variety, boundaries of relationship, and distribution of features for each sample support the increased accuracy in downstream classification tasks enabled by the proposed framework.
+
+\subsubsection{Boundary Integrity Across All Nine Datasets}
+The results of the candidate-validation process reported in Section~\ref{sec:materials_and_methods} (Table~\ref{tab:validation_kinetics}) indicate that the candidate-validation procedure demonstrates high boundary integrity for each of the nine benchmarks. The 1-NN oracle purity of the accepted samples ranged from $96.80\%$ (Oxford Flowers 17) to $100.0\%$ (CarDD); additionally, the mean signed SVM margin was positive on every dataset ($+1.08$ to $+2.05$). These metrics indicate that the accepted synthetic points lie within the legitimate minority-class half-space, which helps prevent the label ambiguity associated with unconstrained oversampling.
+
+\subsubsection{Granular Diagnostic Audit on CarDD}
+Table~\ref{tab:diagnostics} presents the results of the diagnostic verification suite performed on the CarDD dataset using its optimal generation strategy (Proposed M4: Cosine--Perpendicular).
+
+\begin{table}[t]
+\centering
+\caption{Synthetic-Sample Diagnostic Evaluation on the CarDD Dataset under the Optimal Strategy (Proposed M4: Cosine--Perpendicular).}
+\label{tab:diagnostics}
+\begin{tabular}{lr}
+\toprule
+\textbf{Diagnostic Metric} & \textbf{Measured Result} \\
+\midrule
+1-NN Oracle Validity & 100.0\% \\
+Logistic-Regression Confidence & 98.45\% \\
+5-NN Local Neighborhood Purity & 95.60\% \\
+Synthetic-to-Real Diversity Ratio & 0.887 \\
+Minimum Distance to Real Samples & 2.20 \\
+Exact Duplicate Rate (Tolerance $10^{-5}$) & 0.00\% \\
+Mean Nearest-Real Distance & 5.36 \\
+Mean Signed SVM Margin & $+1.36$ \\
+Minority-Side Placement Rate & 100.0\% \\
+Two-Sample KS Tests (Top 10 PCs) & All $p > 0.05$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The CarDD evaluation reveals several notable quality properties:
+\begin{itemize}
+    \item \textbf{High Semantic Validity:} All accepted samples have 1-NN Oracle Validity of $100\%$ and Calibrated Logistic Regression Confidence of $98.45\%$. This shows that the generated samples are similar to the actual minority damage profiles.
+
+    \item \textbf{Neighborhood Consistency:} The 5-NN local neighborhood purity reaches $95.60\%$, which means that synthetic vectors are positioned in dense areas of minority samples and not in isolated border regions.
+
+    \item \textbf{Dispersion and Non-Memorization:} The synthetic-to-real diversity ratio is $0.887$; the minimum distance from each sample to real samples is $2.20$, and there was no exact duplication of real samples in the generated dataset at a level of $0.00\%$ within a $10^{-5}$ tolerance. This confirms that the framework generates novel, dispersed representations without memorizing training instances.
+
+    \item \textbf{Boundary Placement:} The mean signed SVM margin is $+1.36$, with a $100.0\%$ minority-side placement rate, confirming zero boundary crossings.
+
+    \item \textbf{Tests of Feature Distribution:} Kolmogorov--Smirnov (KS) tests for two samples were performed using each of the first ten principal components. All ten KS tests resulted in a $p$-value greater than $0.05$. Therefore, the KS tests could not find any statistically significant difference in how the features were distributed between the actual and artificial data along the primary dimensions of variation. It should be noted that a KS test which reports a $p$-value greater than $0.05$ does not imply that the distributions of the features are identical; however, it does indicate that the artificial samples do not cause large distortions to the most important marginal distributions.
+\end{itemize}
+
+We emphasize that although we have measured boundary clearance and 1-NN purity for all nine datasets, the more specific measures listed in Table~\ref{tab:diagnostics} (Logistic Regression confidence, 5-NN purity, diversity ratio, exact duplicates, and KS tests) were assessed only on CarDD and cannot be extended to other vision-related areas.
+
+\subsection{Computational Efficiency}
+\label{subsec:computational_efficiency}
+
+The proposed approach has a two-step process: (1) a one-time feature extraction step and (2) subsequent steps for generating and validating new examples. The total number of training examples is represented by $N$, the number of minority-class examples by $N_{\min}$, the dimension of the latent space as $d$, and the average computational resource required to encode an individual example as $C_{\mathrm{enc}}$. It takes $\mathcal{O}(N C_{\mathrm{enc}})$ time to complete encoding, and $\mathcal{O}(N_{\min}^2 d)$ time to pair up each of the minority-class examples with its nearest neighbors. Each time a candidate is generated, it takes $\mathcal{O}(d)$ time; each time a candidate is validated against existing data, it takes $\mathcal{O}((N_{\mathrm{maj}} + N_{\min}) d)$ time per validation attempt. Since we generate and validate candidates in a very low-dimensional compact latent space $\mathcal{Z}$, we incur far less computational overhead than iterative pixel-based generative models.
+
+Table~\ref{tab:runtime} provides an empirical comparison of generation runtime, candidate evaluation attempts, and peak GPU memory measured using the CarDD dataset ($N_{\mathrm{maj}}=500, N_{\min}=75$) under the same hardware and software configuration.
+
+\begin{table}[t]
+\centering
+\caption{Runtime and Memory Efficiency Evaluation on CarDD Dataset ($N_{\mathrm{maj}}=500, N_{\min}=75$).}
+\label{tab:runtime}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Method} & \textbf{Accepted ($N_{\mathrm{syn}}$)} & \textbf{Attempts ($T$)} & \textbf{Runtime (s)} & \textbf{Peak GPU (MB)} \\
+\midrule
+Baseline (Real Imbalanced) & 0 & 0 & 0.00 & 0 \\
+DeepSMOTE (1:1 Parity)~\cite{deepsmote} & 425 & 425 & 2.41 & 245 \\
+Faithful RAE (1:1 Parity)~\cite{rae} & 425 & 425 & 2.89 & 312 \\
+\midrule
+\textbf{M1: Euclidean Generation} & 97 & 4,500 & 0.65 & 204 \\
+\textbf{M2: Cosine Generation} & 97 & 4,500 & 0.67 & 206 \\
+\textbf{M3: Perpendicular Generation} & 73 & 4,500 & 0.49 & 202 \\
+\textbf{M4: Cosine--Perpendicular} & 109 & 4,500 & 0.71 & 208 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+The efficiency measurements highlight three practical observations:
+\begin{enumerate}
+    \item \textbf{Generation Speedup:} Generation runtimes for the four proposed approaches vary from $0.49$\,s (M3) to $0.71$\,s (M4). This translates into a speedup of $3.4\times$ to $5.9\times$ relative to DeepSMOTE ($2.41$\,s) and Faithful RAE ($2.89$\,s).
+
+    \item \textbf{Peak Memory Utilization:} Peak memory consumption of the GPU was observed to be within a range of $202$\,MB to $208$\,MB for M1--M4, whereas it was $245$\,MB for DeepSMOTE and $312$\,MB for Faithful RAE; this indicates that the peak memory usage of the proposed models is approximately $15\%$ to $35\%$ less than the other two models.
+
+    \item \textbf{Sample Efficiency and Training Acceleration:} Adaptive stopping allows M1--M4 to use $73$ to $109$ samples from CarDD while achieving the same results as DeepSMOTE and RAE, which generate $425$ samples. The $74.3\%$ decrease in synthetic volume reduces the training time needed for downstream classifier models.
+\end{enumerate}
+
+The empirical runtimes and memory usages listed in Table~\ref{tab:runtime} are specific to CarDD; however, empirical runtime on different datasets depends upon the number of samples as well as the number of dimensions used for representation.
+
+%% ==============================================================================
+%% SECTION 4: DISCUSSION
+%% ==============================================================================
+\section{Discussion}
+\label{sec:discussion}
+
+The collective experimental results from the nine dataset benchmarks provide several findings with respect to latent-space oversampling:
+
+\subsection{Characteristics of Geometric Strategies across Latent Spaces}
+The four proposed techniques show different responses across feature spaces. M1 acts as an interior interpolation operator that performs effectively in dense and overlapping distributions. M2 serves as a directional operator that retains the identities of angularly normalized embeddings. M3 works as a lateral geometric operator that extends the volume of the latent space into less populated regions. M4 acts as a combined geometric operator that generates samples providing both directional and perpendicular paths. These observations explain why one type of generation strategy cannot perform well across all visual domains.
+
+\subsection{Role and Mechanics of Candidate Validation}
+The two-stage validation mechanism offers a crucial safety measure against unconstrained generation. Boundary clearance prevents the perpendicular generation operators (M3, M4) from deviating into external class regions on overlapping datasets. The redundancy check prevents oversampling concentrated samples into tight clusters. Thus, the high 1-NN purity ($>96.8\%$) and positive SVM margins directly contribute to the stability of the downstream performance observed in Table~\ref{tab:downstream_panels}.
+
+\subsection{Efficiency and Implications of Saturation-Aware Stopping}
+Our results challenge the conventional practice of forcing minority classes to achieve 1:1 numerical parity with majority classes. On benchmarks such as MNIST, CIFAR-10, and EuroSAT RGB, generating $60\%$ to $91\%$ fewer samples than the parity target achieves superior or competitive downstream Macro-F1. By stopping generation when local acceptance drops or dispersion stabilizes, the framework avoids introducing redundant or low-information samples that risk overfitting downstream models.
+
+\subsection{Comparative Efficacy Against Parity-Driven Baselines}
+Compared with other latent oversampling methods, our system has three key benefits: (i) multiple geometry-guided generation strategies instead of fixed linear interpolation, (ii) boundary-check and redundancy candidate filtering, and (iii) adaptive stopping controls. These features allow us to achieve higher Macro-F1 scores on 7 out of 9 benchmarks (Caltech-101, Oxford Flowers 17, MNIST, CIFAR-10, EuroSAT RGB, CarDD, and Cats \& Dogs) with a large reduction in required runtime and memory.
+
+\subsection{Study Limitations}
+Despite these findings, certain limitations exist:
+\begin{itemize}
+    \item \textbf{Encoder Dependency:} The success of this framework depends on how accurately the latent space $\mathcal{Z}$ is represented by the encoder. If the encoder has been subjected to severe dimensionality loss (collapse) or has experienced topological folding, the geometric structure that supports generation will be lost.
+
+    \item \textbf{Nearest-Neighbor Computational Complexity:} Although finding neighbors on a small- to medium-sized dataset can be done quickly and easily, when working with millions of high-dimensional instances, it will be necessary to use approximate nearest-neighbor indexing techniques.
+
+    \item \textbf{Empirical Validity of the Selection Policy:} The selection policy proposed in Eq.~\eqref{eq:selection_policy} was developed using a synthesis of the results from the nine evaluated benchmarks. Although it is a useful empirical representation of how these benchmarks compare to each other, the thresholds identified by the policy must be viewed as based on empirical observation rather than as definitive theoretical limits.
+\end{itemize}
+
+%% ==============================================================================
+%% SECTION 5: CONCLUSION
+%% ==============================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+In this work, we developed CASPER, a geometry-guided framework for generating synthetic minority-class representations in a learned latent space to address class imbalance in image classification. We explored four different methods of generating new samples based on geometry: Euclidean, Cosine, Perpendicular, and Cosine--Perpendicular. To manage the creation of new samples, we utilized several techniques including neighborhood-based sample selection, boundary clearance verification, redundancy elimination, and saturation-driven termination. This approach was tested across nine image recognition tasks to determine how well it performs in terms of classification accuracy and how well it generates high-quality, diverse, and well-distributed samples. We additionally evaluated the relationship between the geometrical properties of the training sets (Class Overlap Index and Minority Neighborhood Alignment) and the success rates of the various generation methods. Our findings indicate that there are significant differences in which generation strategy works best for each task, and there is no one strategy that consistently outperforms the other strategies. Additionally, our findings indicate that we can achieve similar or better classification accuracy without generating enough samples to reach complete class-size parity, significantly reducing both generation runtime and the number of synthetic samples included in the final training set.
+
+\subsection{Future Work}
+Future work can expand on the suggested framework with larger datasets and a wider variety of images to assess whether the geometric relationships identified apply more broadly. Additionally, future research could examine the use of COI and MNA across different data divisions to establish more uniform standards for choosing a generation strategy, and investigate whether strategy selection can be based on deterministic or learned routing policies rather than dataset-specific heuristics. The sensitivity of the framework to boundary clearance, redundancy, and dispersion thresholds can be analyzed across varying levels of label noise and class complexity. Finally, the neighborhood search process can be made more computationally efficient using approximate nearest-neighbor indexing, especially when working with larger datasets or higher-dimensional representations.
+
+%% ==============================================================================
+%% ACKNOWLEDGMENTS & STATEMENTS (ACM Format)
+%% ==============================================================================
+\begin{acks}
+The authors acknowledge the high-performance computing facilities and institutional research support provided for conducting the extensive visual benchmarks and geometric manifold analyses. This research was supported by Institutional Research Grants; no external grant funding was utilized for the conduct of this research.
+\end{acks}
+
+\section*{Ethics and Privacy Statement}
+This study exclusively utilized open-source, publicly accessible benchmark image datasets (CarDD, MNIST, Fashion-MNIST, CIFAR-10, EuroSAT RGB, GTSRB, Cats \& Dogs, Caltech-101, and Oxford Flowers 17). No human or animal subjects or private personal data were involved in the experimentation, and the proposed data-augmentation methods present minimal societal risk beyond standard classification bias considerations already governed by institutional research guidelines.
+
+\section*{Author Contributions and Disclosures}
+\noindent\textbf{Author Contributions:} \textbf{First Author:} Conceptualization, Methodology, Software, Formal analysis, Investigation, Writing -- Original Draft. \textbf{Second Author:} Validation, Data Curation, Software, Investigation, Writing -- Review \& Editing. \textbf{Third Author:} Supervision, Project administration, Resources, Funding acquisition, Writing -- Review \& Editing.
+
+\noindent\textbf{Conflicts of Interest:} The authors declare that they have no competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\noindent\textbf{Data Availability Statement:} All datasets used in this work are publicly available from their respective cited repositories. The implementation code, pre-trained feature extractors, synthetic sample generation strategies, and validation pipelines are available upon reasonable request for non-commercial academic research.
+
+\noindent\textbf{Use of Artificial Intelligence Disclosure:} Generative AI tools were used solely for assisting in language polishing and drafting the conceptual schematic diagrams. All algorithmic designs, mathematical formulations, experimental implementations, quantitative results, and analyses were conducted and verified exclusively by the authors.
+
+%%
+%% Bibliography (ACM-Reference-Format)
+%%
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+
+\end{document}
+\endinput

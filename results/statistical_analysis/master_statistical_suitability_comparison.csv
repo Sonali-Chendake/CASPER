@@ -1,0 +1,23 @@
+Dataset,Regime / Method,Sample Count,Mean Variance,Variance Ratio F,Variance Verdict,Scale Disparity,Mean Abs Skew,Mean Excess Kurtosis,Intrinsic Dim (TwoNN),PCA Partic. Ratio,PCs for 90% Var,Wasserstein Dist,Median PSI,PSI Verdict,Adversarial AUC,Fisher Ratio (F1),1-NN Error (N3),Bayes Error Floor
+CarDD,Original Minority,75,0.3979,1.0,PASS (Stable),11.6,1.23,2.16,19.2,20.61,42,0.0,0.0,PASS (<0.10 High Fidelity),0.5,2.6016,0.0435,0.0222
+CarDD,Augmented: Feature Jitter / Mixup,175,0.2797,0.703,WARN (Moderate Shrinkage),13.4,1.09,1.81,2.39,17.82,35,0.091,0.204,WARN (0.10-0.25 Moderate Drift),0.591,3.3614,0.1096,0.0582
+CarDD,Generated: Method 1 (Euclidean),175,0.2737,0.688,WARN (Moderate Shrinkage),13.6,1.09,1.83,1.76,14.65,34,0.088,0.196,WARN (0.10-0.25 Moderate Drift),0.585,3.3284,0.1289,0.0692
+CarDD,Generated: Method 2 (Cosine SLERP),175,0.2944,0.74,WARN (Moderate Shrinkage),13.7,1.15,2.27,1.56,14.44,33,0.084,0.173,WARN (0.10-0.25 Moderate Drift),0.509,3.8504,0.117,0.0624
+CarDD,Generated: Method 3 (Orthogonal),175,0.2937,0.738,WARN (Moderate Shrinkage),12.5,1.12,2.06,1.45,15.44,37,0.086,0.168,WARN (0.10-0.25 Moderate Drift),0.488,4.1457,0.1096,0.0582
+CarDD,Generated: Method 4 (Blended),175,0.2987,0.751,WARN (Moderate Shrinkage),14.6,1.11,1.93,1.93,14.49,34,0.083,0.161,WARN (0.10-0.25 Moderate Drift),0.493,4.1094,0.1289,0.0692
+EuroSAT_RGB,Original Minority,250,2.0217,1.0,PASS (Stable),3.5,0.32,0.32,24.77,20.38,68,0.0,0.0,PASS (<0.10 High Fidelity),0.5,11.1814,0.0004,0.0002
+EuroSAT_RGB,Augmented: Feature Jitter / Mixup,250,1.4376,0.711,WARN (Moderate Shrinkage),3.4,0.31,0.3,2.18,18.82,52,0.19,0.089,PASS (<0.10 High Fidelity),0.434,12.7163,0.0004,0.0002
+EuroSAT_RGB,Generated: Method 1 (Euclidean),239,1.483,0.734,WARN (Moderate Shrinkage),4.1,0.35,0.22,3.96,13.17,45,0.185,0.092,PASS (<0.10 High Fidelity),0.42,13.1073,0.0009,0.0004
+EuroSAT_RGB,Generated: Method 2 (Cosine SLERP),244,1.6423,0.812,PASS (Stable),4.5,0.39,0.31,2.93,13.03,46,0.167,0.075,PASS (<0.10 High Fidelity),0.394,14.0153,0.0,0.0
+EuroSAT_RGB,Generated: Method 3 (Orthogonal),240,1.4996,0.742,WARN (Moderate Shrinkage),4.0,0.37,0.28,3.77,13.76,50,0.182,0.089,PASS (<0.10 High Fidelity),0.39,13.3686,0.0004,0.0002
+EuroSAT_RGB,Generated: Method 4 (Blended),250,1.5916,0.787,WARN (Moderate Shrinkage),4.0,0.37,0.31,2.98,14.24,50,0.179,0.075,PASS (<0.10 High Fidelity),0.404,14.2419,0.0004,0.0002
+EuroSAT_RGB,Generated: DeepSMOTE,1750,1.409,0.697,WARN (Moderate Shrinkage),4.0,0.37,0.33,1.2,13.65,53,0.208,0.081,PASS (<0.10 High Fidelity),0.712,14.57,0.0003,0.0001
+EuroSAT_RGB,Generated: Faithful RAE,1750,1.435,0.71,WARN (Moderate Shrinkage),4.0,0.37,0.34,1.25,13.96,58,0.307,0.114,WARN (0.10-0.25 Moderate Drift),0.981,16.1098,0.0003,0.0001
+CIFAR10,Original Minority,100,3.7544,1.0,PASS (Stable),3.3,0.24,-0.02,22.77,29.4,54,0.0,0.0,PASS (<0.10 High Fidelity),0.5,3.9791,0.0031,0.0016
+CIFAR10,Augmented: Feature Jitter / Mixup,100,2.7068,0.721,WARN (Moderate Shrinkage),3.8,0.28,-0.07,1.58,23.37,37,0.3,0.162,WARN (0.10-0.25 Moderate Drift),0.298,4.8811,0.0006,0.0003
+CIFAR10,Generated: Method 1 (Euclidean),359,2.5588,0.682,WARN (Moderate Shrinkage),3.6,0.29,-0.01,2.14,18.33,43,0.305,0.128,WARN (0.10-0.25 Moderate Drift),0.537,4.7161,0.007,0.0035
+CIFAR10,Generated: Method 2 (Cosine SLERP),329,3.0982,0.825,PASS (Stable),3.6,0.3,-0.03,1.78,17.59,42,0.259,0.099,PASS (<0.10 High Fidelity),0.533,4.9368,0.0005,0.0003
+CIFAR10,Generated: Method 3 (Orthogonal),360,2.6772,0.713,WARN (Moderate Shrinkage),3.4,0.28,-0.04,3.8,18.32,48,0.279,0.117,WARN (0.10-0.25 Moderate Drift),0.533,4.7517,0.0048,0.0024
+CIFAR10,Generated: Method 4 (Blended),390,3.1061,0.827,PASS (Stable),3.4,0.3,-0.01,4.11,18.49,46,0.269,0.099,PASS (<0.10 High Fidelity),0.551,5.1119,0.0,0.0
+CIFAR10,Generated: DeepSMOTE,1400,2.5554,0.681,WARN (Moderate Shrinkage),3.7,0.29,-0.0,1.06,18.5,45,0.309,0.119,WARN (0.10-0.25 Moderate Drift),0.78,4.8187,0.0066,0.0033
+CIFAR10,Generated: Faithful RAE,1400,2.5801,0.687,WARN (Moderate Shrinkage),3.5,0.28,-0.04,1.13,18.57,48,0.394,0.16,WARN (0.10-0.25 Moderate Drift),0.954,5.6358,0.0031,0.0016

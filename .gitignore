@@ -1,0 +1,60 @@
+# Python caches & bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Raw datasets & downloaded archives (see datasets/dataset_download_instructions.md)
+datasets/raw/
+datasets/caltech-101/101_ObjectCategories/
+datasets/caltech-101/Annotations/
+datasets/CarDD/data/
+datasets/cifar10/
+datasets/eurosat/
+datasets/fashion_mnist/*.ubyte*
+datasets/fashion_mnist/*.gz
+datasets/gtsrb/
+datasets/kagglecatsanddogs_5340/PetImages/
+datasets/mnist/*.ubyte*
+datasets/mnist/*.gz
+datasets/oxford_flowers17/jpg/
+*.zip
+*.tar.gz
+*.tgz
+
+# Model checkpoints & large intermediate embeddings/images
+*.pth
+*.pt
+*.ckpt
+*.h5
+*.npz
+**/generated_images/
+**/provenance_strips/
+**/all_interpolations_with_5neighbors/
+**/embeddings/
+**/generated_embeddings/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz

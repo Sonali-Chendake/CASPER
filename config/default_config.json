@@ -1,0 +1,83 @@
+{
+  "project": "CASPER: Cosine-Adaptive Synthetic sampling with PERpendicular exploration",
+  "random_seeds": [42, 100, 2024],
+  "default_seed": 42,
+  "generation": {
+    "k_neighbors": 5,
+    "lambda_range_paper": [0.0, 1.0],
+    "lambda_range_vectorized_scripts": [0.15, 0.85],
+    "m4_alpha_std": 0.10,
+    "m4_alpha_clip": [-0.25, 0.25],
+    "m3_numeric_eps": 1e-7
+  },
+  "validation_gates": {
+    "gate_a_boundary_beta": 0.92,
+    "gate_a_boundary_beta_exp20_21": 0.88,
+    "gate_b_redundancy_quantile": 0.95
+  },
+  "stopping_criteria": {
+    "batch_size_B": 20,
+    "moving_avg_window_W": 3,
+    "alpha_min": 0.15,
+    "dispersion_tolerance_eps": 1e-4,
+    "multiplier_cap_factor": 3.0,
+    "attempt_budget_min": 2000,
+    "attempt_budget_factor": 15
+  },
+  "feature_extractors": {
+    "conv_ae_grayscale": {
+      "datasets": ["MNIST", "Fashion-MNIST"],
+      "input_shape": [1, 28, 28],
+      "latent_dim": 300,
+      "optimizer": "Adam",
+      "lr": 0.001,
+      "batch_size": 64,
+      "epochs": 50
+    },
+    "conv_ae_cardd": {
+      "datasets": ["CarDD"],
+      "input_shape": [3, 128, 128],
+      "conv_ae_latent_dim": 128,
+      "faithful_rae_latent_dim": 64,
+      "resnet18_feature_dim": 512
+    },
+    "dinov2_vits14": {
+      "datasets": ["CIFAR-10", "EuroSAT RGB", "GTSRB", "Cats & Dogs", "Caltech-101", "Oxford Flowers 17"],
+      "hub_repo": "facebookresearch/dinov2",
+      "model_name": "dinov2_vits14",
+      "input_shape": [3, 224, 224],
+      "latent_dim": 384
+    }
+  },
+  "downstream_classifiers": {
+    "mlp_probe": {
+      "hidden_dims": [256, 128],
+      "dropouts": [0.3, 0.2],
+      "optimizer": "Adam",
+      "lr": 0.001,
+      "weight_decay": 0.0001,
+      "epochs": 15,
+      "batch_size": 64
+    },
+    "svm_rbf": {
+      "C": 1.0,
+      "gamma": "scale"
+    },
+    "random_forest": {
+      "n_estimators": 100,
+      "criterion": "gini"
+    },
+    "resnet18": {
+      "pretrained": true,
+      "optimizer": "Adam",
+      "lr": 0.0001,
+      "epochs": 20,
+      "batch_size": 32
+    }
+  },
+  "geometry_selection_policy": {
+    "coi_high_threshold_pct": 10.0,
+    "coi_intermediate_low_pct": 4.0,
+    "mna_high_threshold": 0.80
+  }
+}

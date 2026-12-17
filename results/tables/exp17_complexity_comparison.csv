@@ -1,0 +1,6 @@
+Method,Category,Time_Complexity,Runtime_s,Peak_RAM_MB,Accepted,Total_Attempts
+SMOTE,Baseline,$\mathcal{O}(N_{min}^2 D + N_{syn} D)$,0.144,6.5,425,425
+Proposed M1 (Euclidean),Proposed,$\mathcal{O}(N_{min}^2 D + N_{att} D (N_{maj} + N_{syn})),2.817,0.402,97,4500
+Proposed M2 (Cosine),Proposed,$\mathcal{O}(N_{min}^2 D + N_{att} D (N_{maj} + N_{syn})),2.813,0.395,97,4500
+Proposed M3 (Orthogonal),Proposed,$\mathcal{O}(N_{min}^2 D + N_{att} D (N_{maj} + N_{syn})),4.163,0.297,73,4500
+Proposed M4 (Blended),Proposed,$\mathcal{O}(N_{min}^2 D + N_{att} D (N_{maj} + N_{syn})),5.593,0.454,109,4500

@@ -1,0 +1,7 @@
+Strategy,Accuracy,Correct_Picks,Description
+Intelligent Geometric Selector,71.4%,5 / 7,Deterministic manifold rules
+Always Default M3 (Orthogonal),42.9%,3 / 7,Best single baseline
+Always Default M4 (Blended),28.6%,2 / 7,Fixed complex hybrid
+Always Default M1 (Euclidean),14.3%,1 / 7,Standard SMOTE policy
+Always Default M2 (Cosine),14.3%,1 / 7,Directional only policy
+Theoretical Oracle (Upper Bound),100.0%,7 / 7,Retrospective best pick

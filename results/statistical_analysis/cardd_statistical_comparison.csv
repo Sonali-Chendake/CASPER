@@ -1,0 +1,7 @@
+Dataset,Regime / Method,Sample Count,Mean Variance,Variance Ratio F,Variance Verdict,Scale Disparity,Mean Abs Skew,Mean Excess Kurtosis,Intrinsic Dim (TwoNN),PCA Partic. Ratio,PCs for 90% Var,Wasserstein Dist,Median PSI,PSI Verdict,Adversarial AUC,Fisher Ratio (F1),1-NN Error (N3),Bayes Error Floor
+CarDD,Original Minority,75,0.3979,1.0,PASS (Stable),11.6,1.23,2.16,19.2,20.61,42,0.0,0.0,PASS (<0.10 High Fidelity),0.5,2.6016,0.0435,0.0222
+CarDD,Augmented: Feature Jitter / Mixup,175,0.2797,0.703,WARN (Moderate Shrinkage),13.4,1.09,1.81,2.39,17.82,35,0.091,0.204,WARN (0.10-0.25 Moderate Drift),0.568,3.3614,0.1096,0.0582
+CarDD,Generated: Method 1 (Euclidean),175,0.2737,0.688,WARN (Moderate Shrinkage),13.6,1.09,1.83,1.76,14.65,34,0.088,0.196,WARN (0.10-0.25 Moderate Drift),0.58,3.3284,0.1289,0.0692
+CarDD,Generated: Method 2 (Cosine SLERP),175,0.2944,0.74,WARN (Moderate Shrinkage),13.7,1.15,2.27,1.56,14.44,33,0.084,0.173,WARN (0.10-0.25 Moderate Drift),0.542,3.8504,0.117,0.0624
+CarDD,Generated: Method 3 (Orthogonal),175,0.2937,0.738,WARN (Moderate Shrinkage),12.5,1.12,2.06,1.45,15.44,37,0.086,0.168,WARN (0.10-0.25 Moderate Drift),0.498,4.1457,0.1096,0.0582
+CarDD,Generated: Method 4 (Blended),175,0.2987,0.751,WARN (Moderate Shrinkage),14.6,1.11,1.93,1.93,14.49,34,0.083,0.161,WARN (0.10-0.25 Moderate Drift),0.518,4.1094,0.1289,0.0692

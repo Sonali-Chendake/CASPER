@@ -1,0 +1,22 @@
+Dataset,Method,Total Training Samples,Synthetic Injected,Accuracy (%),Macro-F1,G-Mean (%),ACSA (%),Minority (Class 1) Recall (%),Minority (Class 2) Recall (%),Minority (Class 4) Recall (%)
+Kaggle Cats & Dogs,Baseline (Imbalanced Real Only),4400,0,99.65,0.9965,99.65,99.65,99.3,,
+Kaggle Cats & Dogs,Method 1 (Euclidean SMOTE),5565,1165,99.55,0.9955,99.55,99.55,99.1,,
+Kaggle Cats & Dogs,Method 2 (Cosine SMOTE),5449,1049,99.75,0.9975,99.75,99.75,99.5,,
+Kaggle Cats & Dogs,Method 3 (Orthogonal Deviation),5758,1358,99.7,0.997,99.7,99.7,99.4,,
+Kaggle Cats & Dogs,Method 4 (Blended Synthesis),5546,1146,99.65,0.9965,99.65,99.65,99.3,,
+Kaggle Cats & Dogs,DeepSMOTE (Original 1:1),8000,3600,99.55,0.9955,99.55,99.55,99.1,,
+Kaggle Cats & Dogs,Faithful RAE (Original),8000,3600,99.65,0.9965,99.65,99.65,99.3,,
+Caltech-101,Baseline (Imbalanced Real Only),1720,0,100.0,1.0,100.0,100.0,,100.0,
+Caltech-101,Method 1 (Euclidean SMOTE),2325,605,100.0,1.0,100.0,100.0,,100.0,
+Caltech-101,Method 2 (Cosine SMOTE),2318,598,100.0,1.0,100.0,100.0,,100.0,
+Caltech-101,Method 3 (Orthogonal Deviation),2398,678,100.0,1.0,100.0,100.0,,100.0,
+Caltech-101,Method 4 (Blended Synthesis),2338,618,100.0,1.0,100.0,100.0,,100.0,
+Caltech-101,DeepSMOTE (Original 1:1),3600,1880,100.0,1.0,100.0,100.0,,100.0,
+Caltech-101,Faithful RAE (Original),3600,1880,100.0,1.0,100.0,100.0,,100.0,
+Oxford Flowers 17,Baseline (Imbalanced Real Only),121,0,100.0,1.0,100.0,100.0,,,100.0
+Oxford Flowers 17,Method 1 (Euclidean SMOTE),228,107,100.0,1.0,100.0,100.0,,,100.0
+Oxford Flowers 17,Method 2 (Cosine SMOTE),235,114,100.0,1.0,100.0,100.0,,,100.0
+Oxford Flowers 17,Method 3 (Orthogonal Deviation),249,128,100.0,1.0,100.0,100.0,,,100.0
+Oxford Flowers 17,Method 4 (Blended Synthesis),234,113,100.0,1.0,100.0,100.0,,,100.0
+Oxford Flowers 17,DeepSMOTE (Original 1:1),300,179,100.0,1.0,100.0,100.0,,,100.0
+Oxford Flowers 17,Faithful RAE (Original),300,179,100.0,1.0,100.0,100.0,,,100.0

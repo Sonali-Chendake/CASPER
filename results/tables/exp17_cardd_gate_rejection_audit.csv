@@ -1,0 +1,5 @@
+method_id,method_name,total_attempts,accepted,acceptance_rate_pct,rounds_to_converge,runtime_seconds,peak_memory_mb,termination_reason,Gate0_Bounds,Gate_Ortho,GateA_Boundary,GateB_Redundancy,Accepted
+1,Euclidean SMOTE,4500,97,2.155555555555556,3,2.8166982999973698,0.4019813537597656,All Minority Regions Saturated (Natural Equilibrium),0,0,1863,2540,97
+2,Cosine SMOTE,4500,97,2.155555555555556,3,2.8134711000020616,0.3949909210205078,All Minority Regions Saturated (Natural Equilibrium),0,0,1713,2690,97
+3,Orthogonal Deviation,4500,73,1.6222222222222222,3,4.1632219000021,0.297088623046875,All Minority Regions Saturated (Natural Equilibrium),0,0,2020,2407,73
+4,Cosine + Perp Blended,4500,109,2.422222222222222,3,5.59254910000891,0.4537544250488281,All Minority Regions Saturated (Natural Equilibrium),0,0,1508,2883,109

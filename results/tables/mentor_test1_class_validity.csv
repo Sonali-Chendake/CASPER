@@ -1,0 +1,5 @@
+metric,value,status
+Oracle 1-NN Validity (%),100.0,PASSED
+Oracle Logistic Regression Validity (%),100.0,PASSED
+Mean Posterior Confidence P(y=1) (%),98.44722786821974,PASSED
+Mean 5-NN Neighborhood Purity (%),90.27522935779817,PASSED

@@ -1,0 +1,9 @@
+Dataset,Regime / Method,Sample Count,Mean Variance,Variance Ratio F,Variance Verdict,Scale Disparity,Mean Abs Skew,Mean Excess Kurtosis,Intrinsic Dim (TwoNN),PCA Partic. Ratio,PCs for 90% Var,Wasserstein Dist,Median PSI,PSI Verdict,Adversarial AUC,Fisher Ratio (F1),1-NN Error (N3),Bayes Error Floor
+CIFAR10,Original Minority,100,3.7544,1.0,PASS (Stable),3.3,0.24,-0.02,22.77,29.4,54,0.0,0.0,PASS (<0.10 High Fidelity),0.5,3.9791,0.0031,0.0016
+CIFAR10,Augmented: Feature Jitter / Mixup,100,2.7068,0.721,WARN (Moderate Shrinkage),3.8,0.28,-0.07,1.58,23.37,37,0.3,0.162,WARN (0.10-0.25 Moderate Drift),0.336,4.8811,0.0006,0.0003
+CIFAR10,Generated: Method 1 (Euclidean),359,2.5588,0.682,WARN (Moderate Shrinkage),3.6,0.29,-0.01,2.14,18.33,43,0.305,0.128,WARN (0.10-0.25 Moderate Drift),0.52,4.7161,0.007,0.0035
+CIFAR10,Generated: Method 2 (Cosine SLERP),329,3.0982,0.825,PASS (Stable),3.6,0.3,-0.03,1.78,17.59,42,0.259,0.099,PASS (<0.10 High Fidelity),0.535,4.9368,0.0005,0.0003
+CIFAR10,Generated: Method 3 (Orthogonal),360,2.6772,0.713,WARN (Moderate Shrinkage),3.4,0.28,-0.04,3.8,18.32,48,0.279,0.117,WARN (0.10-0.25 Moderate Drift),0.521,4.7517,0.0048,0.0024
+CIFAR10,Generated: Method 4 (Blended),390,3.1061,0.827,PASS (Stable),3.4,0.3,-0.01,4.11,18.49,46,0.269,0.099,PASS (<0.10 High Fidelity),0.534,5.1119,0.0,0.0
+CIFAR10,Generated: DeepSMOTE,1400,2.5554,0.681,WARN (Moderate Shrinkage),3.7,0.29,-0.0,1.06,18.5,45,0.309,0.119,WARN (0.10-0.25 Moderate Drift),0.766,4.8187,0.0066,0.0033
+CIFAR10,Generated: Faithful RAE,1400,2.5801,0.687,WARN (Moderate Shrinkage),3.5,0.28,-0.04,1.13,18.57,48,0.394,0.16,WARN (0.10-0.25 Moderate Drift),0.931,5.6358,0.0031,0.0016

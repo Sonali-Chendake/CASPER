@@ -1,0 +1,7 @@
+Dataset,Regime / Method,Sample Count,Mean Variance,Variance Ratio F,Variance Verdict,Scale Disparity,Mean Abs Skew,Mean Excess Kurtosis,Intrinsic Dim (TwoNN),PCA Partic. Ratio,PCs for 90% Var,Wasserstein Dist,Median PSI,PSI Verdict,Adversarial AUC,Fisher Ratio (F1),1-NN Error (N3),Bayes Error Floor
+Fashion_MNIST,Original Minority,40,0.2598,1.0,PASS (Stable),3.1,0.31,-0.1,11.14,12.7,21,0.0,0.0,PASS (<0.10 High Fidelity),0.5,3.6337,0.0017,0.0009
+Fashion_MNIST,Augmented: Feature Jitter / Mixup,200,0.1839,0.708,WARN (Moderate Shrinkage),3.6,0.33,-0.03,4.11,12.17,19,0.076,0.155,WARN (0.10-0.25 Moderate Drift),0.484,4.4815,0.0005,0.0002
+Fashion_MNIST,Generated: Method 1 (Euclidean),65,0.1682,0.648,WARN (Moderate Shrinkage),4.3,0.34,-0.07,2.63,9.29,16,0.113,0.322,FAIL (>0.25 Severe Drift),0.319,4.2182,0.0007,0.0004
+Fashion_MNIST,Generated: Method 2 (Cosine SLERP),55,0.1979,0.762,WARN (Moderate Shrinkage),4.8,0.32,-0.33,2.05,7.9,15,0.084,0.267,FAIL (>0.25 Severe Drift),0.252,4.7404,0.0002,0.0001
+Fashion_MNIST,Generated: Method 3 (Orthogonal),40,0.1749,0.673,WARN (Moderate Shrinkage),4.4,0.3,-0.4,2.39,7.53,14,0.104,0.469,FAIL (>0.25 Severe Drift),0.312,5.3252,0.0005,0.0002
+Fashion_MNIST,Generated: Method 4 (Blended),120,0.2855,1.099,PASS (Stable),2.7,0.22,-0.33,6.29,15.6,53,0.152,0.286,FAIL (>0.25 Severe Drift),0.335,3.5974,0.0005,0.0002

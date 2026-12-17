@@ -1,0 +1,8 @@
+held_out_dataset,overlap_pct,cos_sim,train_best_overlap_thresh,train_best_cos_thresh,train_best_acc,predicted_method,actual_winning_method,match,most_frequent_baseline_pred,mf_match
+CarDD,9.33,0.8712,3.0,0.7,0.833,M2,M4,False,M3,False
+MNIST,15.0,0.3638,3.0,0.7,0.833,M1,M3,False,M3,True
+Fashion-MNIST,15.0,0.6657,3.0,0.7,0.667,M1,M1,True,M3,False
+Kaggle Cats & Dogs,1.5,0.6653,3.0,0.7,0.667,M3,M3,True,M3,True
+CIFAR-10,3.0,0.6278,2.0,0.7,0.667,M1,M3,False,M3,True
+EuroSAT RGB,0.8,0.8484,3.0,0.7,0.667,M4,M4,True,M3,False
+GTSRB,5.0,0.702,10.0,0.7,0.833,M4,M2,False,M3,False

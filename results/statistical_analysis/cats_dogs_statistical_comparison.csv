@@ -1,0 +1,9 @@
+Dataset,Regime / Method,Sample Count,Mean Variance,Variance Ratio F,Variance Verdict,Scale Disparity,Mean Abs Skew,Mean Excess Kurtosis,Intrinsic Dim (TwoNN),PCA Partic. Ratio,PCs for 90% Var,Wasserstein Dist,Median PSI,PSI Verdict,Adversarial AUC,Fisher Ratio (F1),1-NN Error (N3),Bayes Error Floor
+Cats_Dogs,Original Minority,400,4.3287,1.0,PASS (Stable),5.5,0.15,-0.08,23.52,29.47,91,0.0,0.0,PASS (<0.10 High Fidelity),0.5,2.4089,0.0023,0.0011
+Cats_Dogs,Augmented: Feature Jitter / Mixup,400,3.1021,0.717,WARN (Moderate Shrinkage),5.5,0.17,-0.03,1.82,28.94,74,0.276,0.075,PASS (<0.10 High Fidelity),0.512,2.8865,0.0064,0.0032
+Cats_Dogs,Generated: Method 1 (Euclidean),1165,3.3069,0.764,WARN (Moderate Shrinkage),6.8,0.17,-0.14,1.9,19.47,68,0.227,0.049,PASS (<0.10 High Fidelity),0.586,2.8766,0.0076,0.0038
+Cats_Dogs,Generated: Method 2 (Cosine SLERP),1049,3.8314,0.885,PASS (Stable),6.8,0.18,-0.12,2.04,20.05,68,0.187,0.032,PASS (<0.10 High Fidelity),0.526,3.0751,0.003,0.0015
+Cats_Dogs,Generated: Method 3 (Orthogonal),1358,3.3641,0.777,WARN (Moderate Shrinkage),5.9,0.17,-0.13,3.4,20.47,77,0.212,0.044,PASS (<0.10 High Fidelity),0.563,2.7642,0.0077,0.0038
+Cats_Dogs,Generated: Method 4 (Blended),1146,3.8925,0.899,PASS (Stable),6.2,0.18,-0.11,3.65,19.98,72,0.181,0.03,PASS (<0.10 High Fidelity),0.517,3.0476,0.0027,0.0014
+Cats_Dogs,Generated: DeepSMOTE,3600,3.3092,0.764,WARN (Moderate Shrinkage),6.8,0.17,-0.14,1.02,19.02,69,0.228,0.046,PASS (<0.10 High Fidelity),0.665,2.8668,0.0063,0.0032
+Cats_Dogs,Generated: Faithful RAE,3600,1.9187,0.443,FAIL (Severe Mode Collapse),3.0,0.16,-0.11,1.24,22.27,95,0.941,0.582,FAIL (>0.25 Severe Drift),1.0,2.9218,0.0072,0.0036

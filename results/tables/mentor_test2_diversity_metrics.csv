@@ -1,0 +1,7 @@
+metric,value
+Mean Pairwise Distance Real,19.861491593342038
+Mean Pairwise Distance Synthetic,17.59021130697312
+Diversity Ratio (Syn / Real),0.8856440224249855
+Min Distance to Nearest Real,2.2009066990922723
+Mean Distance to Nearest Real,5.35533043115918
+Exact Duplicate Rate (%),0.0

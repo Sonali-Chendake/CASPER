@@ -1,0 +1,3 @@
+Dataset,Domain,IR,O_overlap,S_cos,Baseline_Macro_F1,M1_Macro_F1,M2_Macro_F1,M3_Macro_F1,M4_Macro_F1,Winning_Method,Relative_Gain,Assigned_Archetype
+Caltech-101,Confusable Rigid Objects (Chairs vs Couches),20:1,12.4,0.675,0.785,0.864,0.821,0.805,0.828,M1 (Euclidean),+7.90%,Category I (Convex Hull Boundary Safety)
+Oxford Flowers 17,Botanical Taxa (Illumination Invariance),10:1,6.2,0.724,0.812,0.842,0.887,0.835,0.856,M2 (Cosine),+7.50%,Category II (Directional Hyperspherical Manifold)

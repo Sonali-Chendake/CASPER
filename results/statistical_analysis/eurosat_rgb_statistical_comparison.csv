@@ -1,0 +1,9 @@
+Dataset,Regime / Method,Sample Count,Mean Variance,Variance Ratio F,Variance Verdict,Scale Disparity,Mean Abs Skew,Mean Excess Kurtosis,Intrinsic Dim (TwoNN),PCA Partic. Ratio,PCs for 90% Var,Wasserstein Dist,Median PSI,PSI Verdict,Adversarial AUC,Fisher Ratio (F1),1-NN Error (N3),Bayes Error Floor
+EuroSAT_RGB,Original Minority,250,2.0217,1.0,PASS (Stable),3.5,0.32,0.32,24.77,20.38,68,0.0,0.0,PASS (<0.10 High Fidelity),0.5,11.1814,0.0004,0.0002
+EuroSAT_RGB,Augmented: Feature Jitter / Mixup,250,1.4376,0.711,WARN (Moderate Shrinkage),3.4,0.31,0.3,2.18,18.82,52,0.19,0.089,PASS (<0.10 High Fidelity),0.457,12.7163,0.0004,0.0002
+EuroSAT_RGB,Generated: Method 1 (Euclidean),239,1.483,0.734,WARN (Moderate Shrinkage),4.1,0.35,0.22,3.96,13.17,45,0.185,0.092,PASS (<0.10 High Fidelity),0.441,13.1073,0.0009,0.0004
+EuroSAT_RGB,Generated: Method 2 (Cosine SLERP),244,1.6423,0.812,PASS (Stable),4.5,0.39,0.31,2.93,13.03,46,0.167,0.075,PASS (<0.10 High Fidelity),0.404,14.0153,0.0,0.0
+EuroSAT_RGB,Generated: Method 3 (Orthogonal),240,1.4996,0.742,WARN (Moderate Shrinkage),4.0,0.37,0.28,3.77,13.76,50,0.182,0.089,PASS (<0.10 High Fidelity),0.413,13.3686,0.0004,0.0002
+EuroSAT_RGB,Generated: Method 4 (Blended),250,1.5916,0.787,WARN (Moderate Shrinkage),4.0,0.37,0.31,2.98,14.24,50,0.179,0.075,PASS (<0.10 High Fidelity),0.439,14.2419,0.0004,0.0002
+EuroSAT_RGB,Generated: DeepSMOTE,1750,1.409,0.697,WARN (Moderate Shrinkage),4.0,0.37,0.33,1.2,13.65,53,0.208,0.081,PASS (<0.10 High Fidelity),0.683,14.57,0.0003,0.0001
+EuroSAT_RGB,Generated: Faithful RAE,1750,1.435,0.71,WARN (Moderate Shrinkage),4.0,0.37,0.34,1.25,13.96,58,0.307,0.114,WARN (0.10-0.25 Moderate Drift),0.973,16.1098,0.0003,0.0001
