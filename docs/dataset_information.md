@@ -2,7 +2,7 @@
 
 ## 1. Benchmark Specifications
 
-The CASPER paper evaluates nine public image datasets spanning binary and multi-class long-tail imbalance configurations (Paper Section 2.5.1, Table 4):
+The CASPER framework evaluates nine public image datasets spanning binary and multi-class long-tail imbalance configurations:
 
 | # | Dataset | Classes | Majority Class ($N_{\text{maj}}$) | Terminal Minority ($N_{\text{min}}^{\text{tail}}$) | Total Real Minority | IR | Test Partition |
 | :-: | :--- | :---: | :--- | :--- | :---: | :---: | :--- |
@@ -24,7 +24,7 @@ The CASPER paper evaluates nine public image datasets spanning binary and multi-
 
 ---
 
-## 2. Feature Extraction & Preprocessing Pathways (Paper Section 2.5.2)
+## 2. Feature Extraction & Preprocessing Pathways
 
 1. **Convolutional Autoencoders (Conv-AE):**
    - **MNIST & Fashion-MNIST ($28 \times 28 \times 1$):** 3-layer encoder (filters: 32, 64, 128; kernel $3\times 3$, stride 2, padding 1, LeakyReLU $\alpha=0.2$, BatchNorm) mapping to $d=300$; symmetric transposed-conv decoder ending in Sigmoid (`src/data_preprocessing/conv_ae.py`, `exp18`).

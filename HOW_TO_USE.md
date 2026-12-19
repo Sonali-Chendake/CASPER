@@ -15,7 +15,7 @@ This guide explains—step by step, in plain language—how the repository is or
 - **4 automatic download scripts** inside [`datasets/scripts/`](datasets/scripts/) for **MNIST**, **Fashion-MNIST**, **Caltech-101**, and **Oxford Flowers 17** (they download directly from official mirrors into `datasets/`).
 - **1 dataset checker & batch downloader** ([`datasets/scripts/download_all_datasets.py`](datasets/scripts/download_all_datasets.py)) that tells you which datasets are ready vs. missing and downloads the 4 scriptable ones automatically.
 - **Step-by-step download instructions** ([`datasets/dataset_download_instructions.md`](datasets/dataset_download_instructions.md)) for the remaining 5 datasets (**CarDD**, **CIFAR-10**, **EuroSAT RGB**, **GTSRB**, and **Kaggle Cats & Dogs**).
-- **All pre-computed verified result tables and figures** under [`results/`](results/), so you can inspect every table and figure from the paper immediately without even downloading the datasets first!
+- **All pre-computed verified result tables and figures** under [`results/`](results/), so you can inspect every reported table and figure immediately without even downloading the datasets first!
 
 ---
 
@@ -24,12 +24,12 @@ This guide explains—step by step, in plain language—how the repository is or
 | If you want to... | Look here |
 | :--- | :--- |
 | Understand the math & 4 methods (`M1–M4`) | [`docs/methodology.md`](docs/methodology.md) and [`src/methods/`](src/methods/) |
-| See which paper section maps to which script | [`docs/implementation_mapping.md`](docs/implementation_mapping.md) |
+| See which module/experiment produces each output | [`docs/implementation_mapping.md`](docs/implementation_mapping.md) |
 | Run a quick synthetic test (no datasets needed) | [`scripts/run_experiment.py`](scripts/run_experiment.py) (`--demo`) |
 | Download or check datasets | [`datasets/scripts/download_all_datasets.py`](datasets/scripts/download_all_datasets.py) |
 | Run a full experiment (`exp17`–`exp24`) | [`experiments/`](experiments/) |
-| View verified paper tables (CSVs) | [`results/tables/`](results/tables/) & [`results/statistical_analysis/`](results/statistical_analysis/) |
-| View high-resolution paper figures (Figs. 1–13) | [`results/figures/`](results/figures/) |
+| View verified result tables (CSVs) | [`results/tables/`](results/tables/) & [`results/statistical_analysis/`](results/statistical_analysis/) |
+| View high-resolution result figures | [`results/figures/`](results/figures/) |
 
 ---
 
@@ -102,7 +102,7 @@ For the remaining 5 datasets (**CarDD**, **CIFAR-10**, **EuroSAT RGB**, **GTSRB*
 
 ## Step 4: Reproduce the Experiments Step by Step
 
-Each paper table and figure comes from a numbered experiment in [`experiments/`](experiments/). You can list them anytime with:
+Each result table and figure in [`results/`](results/) is produced by a numbered experiment in [`experiments/`](experiments/). You can list them anytime with:
 
 ```bash
 python scripts/run_experiment.py --list
@@ -110,7 +110,7 @@ python scripts/run_experiment.py --list
 
 ### Order of Execution (Per Benchmark Group)
 
-1. **CarDD Benchmark (Tables 1, 2, 5, 7, 8 & Fig. 6)**
+1. **CarDD Benchmark (Downstream CV, Diagnostics, Runtime/Memory & Fig. 6)**
    - Run M1–M4 intrinsic stopping, diagnostics, and downstream CV:
      ```bash
      python scripts/run_experiment.py --exp exp17
@@ -121,7 +121,7 @@ python scripts/run_experiment.py --list
      ```
    - *Note:* `exp17` expects pre-extracted CarDD embeddings (`cardd_embeddings.npz`); `exp19` step `01` prepares CarDD data and embeddings from `datasets/CarDD/`.
 
-2. **MNIST & Fashion-MNIST (Table 5 & Figs. 5, 7, 8)**
+2. **MNIST & Fashion-MNIST (Downstream CNN & Figs. 5, 7, 8)**
    Run the 5 stages inside `experiments/exp18_mnist_fashion_intrinsic_stopping/scripts/` in order:
    ```bash
    python experiments/exp18_mnist_fashion_intrinsic_stopping/scripts/01_prepare_and_extract_embeddings.py
@@ -132,23 +132,23 @@ python scripts/run_experiment.py --list
    ```
    *(Note: Step `01` expects the pretrained DeepSMOTE checkpoint `bst_enc.pth` under `downloads_deepsmote/` if using the exact pretrained encoder, or you can train the Conv-AE in `src/data_preprocessing/conv_ae.py`.)*
 
-3. **Cats & Dogs, Caltech-101, Oxford Flowers 17 (Tables 4, 5)**
+3. **Cats & Dogs, Caltech-101, Oxford Flowers 17 (DINOv2 + Faithful RAE)**
    ```bash
    python scripts/run_experiment.py --exp exp20
    ```
    *(Extracts DINOv2 ViT-S/14 embeddings, runs M1–M4 + DeepSMOTE + Faithful RAE, diagnostics, and downstream benchmarks.)*
 
-4. **CIFAR-10, EuroSAT RGB, GTSRB + COI/MNA Geometry (Tables 3, 5, 6)**
+4. **CIFAR-10, EuroSAT RGB, GTSRB + COI/MNA Geometry**
    ```bash
    python scripts/run_experiment.py --exp exp21
    ```
 
-5. **Balanced 2-2-3-2 Taxonomy Generalization (Table 6, Eq. 28, Figs. 9–12)**
+5. **Balanced 2-2-3-2 Taxonomy Generalization (Figs. 9–12)**
    ```bash
    python scripts/run_experiment.py --exp exp22
    ```
 
-6. **Cross-Dataset Statistical Suitability & Radar Chart (Section 3.4, Fig. 13)**
+6. **Cross-Dataset Statistical Suitability & Radar Chart (Fig. 13)**
    ```bash
    python scripts/run_experiment.py --exp exp23
    python experiments/exp23_statistical_suitability/scripts/generate_standalone_annotated_radar.py
@@ -164,14 +164,14 @@ python scripts/run_experiment.py --list
 ## Step 5: Where to Find Outputs After Running
 
 - **Per-experiment CSVs, logs, and plots** are written inside each `experiments/<exp_name>/results/`, `logs/`, and `plots/` folder.
-- **Paper-ready verified summary CSVs** are stored in [`results/tables/`](results/tables/) and [`results/statistical_analysis/`](results/statistical_analysis/).
-- **High-resolution paper figures (Figures 1–13)** are stored in [`results/figures/`](results/figures/).
+- **Verified summary CSVs** are stored in [`results/tables/`](results/tables/) and [`results/statistical_analysis/`](results/statistical_analysis/).
+- **High-resolution result figures** are stored in [`results/figures/`](results/figures/).
 
 ---
 
 ## Need More Detail?
 
 - **Exact math & parameters:** [`docs/methodology.md`](docs/methodology.md) & [`config/default_config.json`](config/default_config.json)
-- **Paper section ↔ script mapping:** [`docs/implementation_mapping.md`](docs/implementation_mapping.md)
+- **Component ↔ script mapping:** [`docs/implementation_mapping.md`](docs/implementation_mapping.md)
 - **Hardware, seeds & subtle code notes:** [`docs/reproducibility.md`](docs/reproducibility.md)
 - **Verification & audit status:** [`docs/AUDIT_REPORT.md`](docs/AUDIT_REPORT.md)

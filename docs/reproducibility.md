@@ -11,21 +11,21 @@ All repository scripts were syntax-checked and unit-tested under **Python 3.13.5
 
 ## 2. Random Seeds & Determinism
 
-- Downstream multi-seed evaluations use the standardized seed set `{42, 100, 2024}` (Paper Section 2.5.3).
+- Downstream multi-seed evaluations use the standardized seed set `{42, 100, 2024}`.
 - Core generation and evaluation scripts initialize `RANDOM_SEED = 42` (`np.random.RandomState(42)` / `torch.manual_seed(42)`).
 - Minor floating-point variations may occur across CPU vs. CUDA hardware backends or different PyTorch/cuDNN versions.
 
 ## 3. Hardware Requirements
 
 - **CPU-only execution:** Supported for all latent-space generation (M1–M4), Gate A/B validation, COI/MNA profiling, SVM/RF/MLP probes, and statistical suitability scripts (`exp17` generation, `exp21` stages 3–7, `exp23`, `exp24`).
-- **GPU recommended:** Feature extraction with DINOv2 ViT-S/14 (`exp20`, `exp21`), Conv-AE / Faithful RAE training (`exp18`, `exp19`, `exp20`), and image-level ResNet-18 fine-tuning (`20` epochs, batch size `32`). On CarDD, paper Table 8 reports generation runtimes of `0.49 s – 0.71 s` and peak GPU memory of `202 – 208 MB` for M1–M4.
+- **GPU recommended:** Feature extraction with DINOv2 ViT-S/14 (`exp20`, `exp21`), Conv-AE / Faithful RAE training (`exp18`, `exp19`, `exp20`), and image-level ResNet-18 fine-tuning (`20` epochs, batch size `32`). On CarDD, [`results/tables/table_08_runtime_and_memory_cardd.csv`](../results/tables/table_08_runtime_and_memory_cardd.csv) reports generation runtimes of `0.49 s – 0.71 s` and peak GPU memory of `202 – 208 MB` for M1–M4.
 
-## 4. Paper vs. Vectorized Script Parameter Notes
+## 4. Parameter Implementation Notes
 
-To preserve exact scientific traceability, we document two minor implementation variations present in the original experiment scripts:
-1. **Interpolation $\lambda$ range:** Paper Eqs. (5), (7), (10), (11) state $\lambda \sim \mathcal{U}(0, 1)$, while the vectorized experiment scripts (`exp17`, `exp18`, `exp20`, `exp21`) sample $\lambda \sim \mathcal{U}(0.15, 0.85)$ to avoid near-identical endpoint copies. Both options are parameterized in `src/methods/`.
-2. **Gate A boundary metric & $\beta$:** Paper Eq. (12)–(13) writes Euclidean opposing distance with $\beta = 0.92$; vectorized scripts in `exp17`/`exp18` use cosine margin $1 - \max\cos(\cdot)$ with $\beta = 0.92$, while `exp20`/`exp21` use $\beta = 0.88$. Each preserved experiment script retains its exact original parameters so reported CSVs remain traceable.
-3. **Gate B redundancy scope:** Paper Eq. (14) defines $\mathcal{S}_c^* = \mathcal{S}_c \cup \mathcal{S}_{\text{syn}}^{(c)}$, whereas the vectorized experiment scripts (`exp17`, `exp18`, `exp20`, `exp21`) check Gate B against already-accepted synthetic vectors in the seed's local region (`S_syn_seeds[s_i]`). `src/methods/common_geometry.py` defaults to `redundancy_scope="seed"` to match the experiments and supports `redundancy_scope="global"` for Eq. (14).
+To preserve exact traceability across the repository, we document three implementation details in the preserved experiment scripts:
+1. **Interpolation $\lambda$ range:** `src/methods/` defaults to $\lambda \sim \mathcal{U}(0, 1)$, while the vectorized experiment scripts (`exp17`, `exp18`, `exp20`, `exp21`) sample $\lambda \sim \mathcal{U}(0.15, 0.85)$ to avoid near-identical endpoint copies. Both options are configurable in `src/methods/`.
+2. **Gate A boundary metric & $\beta$:** `src/methods/common_geometry.py` supports both Euclidean and cosine opposing-class distance with $\beta = 0.92$; vectorized scripts in `exp17`/`exp18` use cosine margin $1 - \max\cos(\cdot)$ with $\beta = 0.92$, while `exp20`/`exp21` use $\beta = 0.88$. Each preserved experiment script retains its exact original parameters so reported CSVs remain traceable.
+3. **Gate B redundancy scope:** `src/methods/common_geometry.py` defaults to `redundancy_scope="seed"` (matching the vectorized experiment scripts `exp17`, `exp18`, `exp20`, `exp21`, which check against `S_syn_seeds[s_i]`) and supports `redundancy_scope="global"` (checking against $\mathcal{S}_c \cup \mathcal{S}_{\text{syn}}^{(c)}$).
 
 ## 5. Verification Status Summary
 

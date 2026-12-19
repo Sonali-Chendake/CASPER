@@ -4,7 +4,7 @@
 
 - **Repository Isolation & Cleanliness:** Built a standalone repository copy under `CASPER/` preserving the original `E:\Sem07\SDP` workspace untouched. Total size is ~39 MB across ~201 tracked files (no single file exceeds 4 MB; well below GitHub's 100 MB limit).
 - **Syntax Compilation:** Executed `python -m compileall -q CASPER` across all Python source files in `src/`, `experiments/`, `datasets/scripts/`, `paper/figures_source/`, `scripts/`, and `tests/` with exit code 0.
-- **Unit Tests (`tests/test_methods_and_gates.py`):** Verified $k$-NN self-exclusion and tail-class sizing, Gram–Schmidt orthogonalization including both zero-norm and collinear fallbacks, multiplier caps across M1–M4, COI/MNA and Eq. (28) policy routing, synthetic diagnostics, and ACSA/G-Mean/Macro-F1 calculations.
+- **Unit Tests (`tests/test_methods_and_gates.py`):** Verified $k$-NN self-exclusion and tail-class sizing, Gram–Schmidt orthogonalization including both zero-norm and collinear fallbacks, multiplier caps across M1–M4, COI/MNA strategy-selection policy routing, synthetic diagnostics, and ACSA/G-Mean/Macro-F1 calculations.
 - **End-to-End Synthetic Demo (`scripts/run_experiment.py --demo`):** Verified M1–M4 generation, Gate A/B validation, 3-tier stopping, diagnostics, and SVM/RF classification on synthetic data.
 - **Pipeline Dry-Run (`scripts/reproduce_results.py`):** Verified that all 12 pipeline stage entry scripts exist at their documented relative paths.
 - **Link & Secret Audit:** Verified all relative Markdown links and image paths in `README.md` and `docs/*.md` resolve to existing files, and scanned text files for tokens/secrets (0 hits).

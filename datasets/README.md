@@ -1,10 +1,10 @@
 # Benchmark Datasets
 
-CASPER is evaluated across **nine public visual benchmark datasets** spanning grayscale digits/apparel, traffic signs, aerial land cover, fine-grained flora, natural objects, and industrial automotive defect inspection (Paper Section 2.5.1, Table 4).
+CASPER is evaluated across **nine public visual benchmark datasets** spanning grayscale digits/apparel, traffic signs, aerial land cover, fine-grained flora, natural objects, and industrial automotive defect inspection.
 
 > **Distribution Notice:** Raw image datasets are **not** redistributed in this Git repository due to storage size and third-party licensing terms. Small class-count metadata files and verified download/preparation scripts are provided in [`scripts/`](scripts/). See [`dataset_download_instructions.md`](dataset_download_instructions.md) for download steps and expected folder layout.
 
-## Summary of Datasets and Imbalance Configurations (Paper Table 4)
+## Summary of Datasets and Imbalance Configurations
 
 | Dataset | Domain | Classes | Majority : Terminal Minority (Train) | Total Real Minority | Imbalance Ratio (IR) | Feature Extractor | Evaluation Partition |
 | :--- | :--- | :---: | :--- | :---: | :---: | :--- | :--- |
@@ -18,7 +18,7 @@ CASPER is evaluated across **nine public visual benchmark datasets** spanning gr
 | **Caltech-101** | Object recognition | 3 | Class 0 (1,200) : Class 2 (120) [2 min.] | 520 | 10:1 | Frozen DINOv2 ViT-S/14 ($d=384$) | Stratified 20% holdout (240 balanced test, 80/class) |
 | **Oxford Flowers 17** | Fine-grained floral species | 5 | Sunflower (60) : Tulip (6) [4 min.] | 61 | 10:1 | Frozen DINOv2 ViT-S/14 ($d=384$) | Stratified 20% holdout (75 balanced test, 15/class) |
 
-*Note on Caltech-101 & Oxford Flowers 17:* Experiment 20 evaluated coarse super-category splits (Table 4 above), while Experiment 22 additionally evaluated confusable rigid objects (Chairs vs. Couches, 20:1 IR) and illumination-varying botanical subsets to validate Category I and Category II geometric behavior (see [`docs/dataset_information.md`](../docs/dataset_information.md)).
+*Note on Caltech-101 & Oxford Flowers 17:* Experiment 20 evaluated coarse super-category splits (table above), while Experiment 22 additionally evaluated confusable rigid objects (Chairs vs. Couches, 20:1 IR) and illumination-varying botanical subsets to validate Category I and Category II geometric behavior (see [`docs/dataset_information.md`](../docs/dataset_information.md)).
 
 ## Expected Directory Layout
 

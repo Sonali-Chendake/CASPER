@@ -96,7 +96,7 @@ For full mathematical derivations, see [`docs/methodology.md`](docs/methodology.
   - [`src/methods/`](src/methods/): Core geometric generators (`m1_euclidean`, `m2_cosine`, `m3_perpendicular`, `m4_cosine_perpendicular`) and shared dual-gate/3-tier stopping engine ([`common_geometry.py`](src/methods/common_geometry.py)).
   - [`src/baselines/`](src/baselines/): DeepSMOTE 1:1 parity and Faithful RAE reference baselines.
   - [`src/data_preprocessing/`](src/data_preprocessing/): Grayscale/CarDD Conv-AE ([`conv_ae.py`](src/data_preprocessing/conv_ae.py)) and frozen DINOv2 ViT-S/14 ([`dinov2_extractor.py`](src/data_preprocessing/dinov2_extractor.py)) feature extractors.
-  - [`src/evaluation/`](src/evaluation/): COI/MNA geometry profiling & Eq. (28) policy ([`geometric_characteristics.py`](src/evaluation/geometric_characteristics.py)), synthetic diagnostics ([`candidate_diagnostics.py`](src/evaluation/candidate_diagnostics.py)), and downstream classifiers/metrics ([`downstream_classifiers.py`](src/evaluation/downstream_classifiers.py)).
+  - [`src/evaluation/`](src/evaluation/): COI/MNA geometry profiling & strategy-selection policy ([`geometric_characteristics.py`](src/evaluation/geometric_characteristics.py)), synthetic diagnostics ([`candidate_diagnostics.py`](src/evaluation/candidate_diagnostics.py)), and downstream classifiers/metrics ([`downstream_classifiers.py`](src/evaluation/downstream_classifiers.py)).
   - [`src/statistical_analysis/`](src/statistical_analysis/): Core `ml_suitability.py` and `variance_suitability.py` libraries.
   - [`src/visualization/`](src/visualization/): Publication figure generation scripts (Figures 5–13 and taxonomy maps).
 - [`experiments/`](experiments/): Preserved canonical experimental suites (`exp17`–`exp24`) and Colab notebooks (`notebooks/`), organized cleanly with portable paths.
@@ -122,7 +122,7 @@ For full mathematical derivations, see [`docs/methodology.md`](docs/methodology.
 
 ## 7. Datasets
 
-CASPER evaluates **9 public vision benchmarks** (Paper Table 4):
+CASPER evaluates **9 public vision benchmarks** (details in [`datasets/README.md`](datasets/README.md) and [`results/tables/master_9dataset_verified_experiment_sheet.csv`](results/tables/master_9dataset_verified_experiment_sheet.csv)):
 
 | Dataset | Classes | Majority : Terminal Minority | Real Minority Total | IR |
 | :--- | :---: | :--- | :---: | :---: |
@@ -212,24 +212,28 @@ All default hyperparameters are stored in [`config/default_config.json`](config/
 
 ## 11. Results and Performance
 
-### Downstream Classification Across All 9 Benchmarks (Paper Table 5)
+### Downstream Classification Across All 9 Benchmarks
+
+All values below are taken directly from [`results/tables/table_05_downstream_classification_all_9_datasets.csv`](results/tables/table_05_downstream_classification_all_9_datasets.csv) (reporting Macro-F1 % and accepted synthetic count $N_s$):
 
 | Dataset | Baseline F1 (%) | DeepSMOTE F1 ($N_s$) | Faithful RAE F1 ($N_s$) | M1: Euclidean F1 ($N_s$) | M2: Cosine F1 ($N_s$) | M3: Perpendicular F1 ($N_s$) | M4: Cosine–Perp. F1 ($N_s$) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **CarDD** | 92.39 | 94.43 (425) | 96.22 (425) | 93.31 (97) | 92.69 (97) | 91.05 (73) | **97.20** (109) |
+| **CarDD** *(ResNet-18)* | 92.39 | 94.43 (425) | **96.22** (425) | 93.31 (97) | 92.69 (97) | 91.05 (73) | 91.51 (109) |
 | **MNIST** | 93.45 | 94.46 (31,000) | 89.65 (31,000) | 91.32 (2,910) | 95.34 (2,893) | **96.69** (2,750) | 94.17 (2,762) |
 | **Fashion-MNIST** | 77.30 | **79.44** (31,000) | 77.96 (31,000) | 79.26 (3,073) | 77.63 (3,104) | 75.77 (2,757) | 77.75 (3,805) |
-| **CIFAR-10** | 99.50 | 99.65 (1,400) | 99.60 (1,400) | 99.60 (359) | 99.60 (329) | **99.70** (360) | 99.65 (390) |
-| **EuroSAT RGB** | 99.70 | 99.75 (1,750) | 99.75 (1,750) | 99.75 (239) | 99.75 (244) | 99.75 (240) | **99.80** (250) |
-| **GTSRB** | 85.23 | **87.10** (3,065) | 86.93 (3,065) | 86.56 (1,327) | 86.95 (1,259) | 86.43 (1,416) | 86.72 (1,338) |
+| **CIFAR-10** | 99.65 | 99.62 (1,400) | 99.52 (1,400) | 99.65 (359) | 99.63 (329) | **99.70** (360) | 99.58 (390) |
+| **EuroSAT RGB** | **99.80** | 99.77 (1,750) | 99.78 (1,750) | 99.73 (239) | 99.72 (244) | 99.77 (240) | **99.80** (250) |
+| **GTSRB** | **88.05** | 87.52 (3,065) | 84.73 (3,065) | 86.10 (1,327) | 86.95 (1,259) | 86.34 (1,416) | 84.50 (1,338) |
 | **Cats & Dogs** | 97.15 | 96.60 (3,600) | 96.60 (3,600) | 97.25 (1,165) | 96.60 (1,049) | **97.40** (1,358) | 97.15 (1,146) |
 | **Caltech-101** | 78.50 | 82.50 (1,880) | 82.00 (1,880) | **86.40** (605) | 82.10 (598) | 80.50 (678) | 82.80 (618) |
 | **Oxford Flowers 17** | 81.20 | 85.10 (179) | 84.80 (179) | 84.20 (107) | **88.70** (114) | 83.50 (128) | 85.60 (113) |
 
+> **CarDD Latent-Space Classifiers ([`exp17_cardd_downstream_summary.csv`](results/tables/exp17_cardd_downstream_summary.csv)):** On 512-D latent representations under 10-fold CV, **M4** achieves **97.20%** Macro-F1 with SVM-RBF and **97.51%** Macro-F1 with MLP (vs. Baseline **92.85%** SVM-RBF / **92.64%** MLP).
+
 **Key Takeaways:**
-- No single geometric operator dominates every visual domain; the top proposed strategy outperforms the imbalanced baseline across all 9 datasets (e.g., **+7.90%** Macro-F1 on Caltech-101, **+7.50%** on Oxford Flowers 17, **+4.81%** on CarDD, **+3.24%** on MNIST) and outperforms the stronger of DeepSMOTE and Faithful RAE on **7 of 9** benchmarks.
-- Saturation-aware stopping reduces synthetic sample volume by **36.31% to 91.13%** relative to 1:1 parity quotas (e.g., **2,750** vs. 31,000 samples on MNIST; **109** vs. 425 samples on CarDD).
-- On CarDD (Table 8), M1–M4 run in **0.49 s – 0.71 s** (`3.4x – 5.9x` faster than DeepSMOTE `2.41 s` and Faithful RAE `2.89 s`) using **202 – 208 MB** peak GPU memory (`15% – 35%` lower than baselines).
+- No single geometric operator dominates every visual domain; the dataset's latent **COI** and **MNA** ([`table_06_latent_geometry_coi_mna_all_9_datasets.csv`](results/tables/table_06_latent_geometry_coi_mna_all_9_datasets.csv)) determine which strategy excels (e.g., **+7.90%** Macro-F1 for M1 on Caltech-101, **+7.50%** for M2 on Oxford Flowers 17, **+3.24%** for M3 on MNIST).
+- Saturation-aware stopping reduces synthetic sample volume by **36.31% to 91.13%** relative to 1:1 parity quotas (e.g., **2,750** vs. 31,000 samples on MNIST; **114** vs. 179 on Oxford Flowers 17; **109** vs. 425 on CarDD).
+- On CarDD ([`table_08_runtime_and_memory_cardd.csv`](results/tables/table_08_runtime_and_memory_cardd.csv)), M1–M4 run in **0.49 s – 0.71 s** (`3.4x – 5.9x` faster than DeepSMOTE `2.41 s` and RAE `2.89 s`) using **202 – 208 MB** peak GPU memory (`15% – 35%` lower than baselines).
 
 ### Decoded Sample Quality & Latent-Space Geometry
 
@@ -255,8 +259,10 @@ Experiment 23 (`experiments/exp23_statistical_suitability/`) evaluates synthetic
 
 ![Cross-Dataset Statistical Suitability Radar Profile](results/figures/fig13_statistical_suitability_radar.png)
 
-- **M4 (Cosine–Perpendicular)** achieves the highest **Variance Fidelity (`0.743`)** and **Intrinsic Dimensionality (`0.781`, mean $`d_{\text{int}} = 4.31`$)** while maintaining near-chance adversarial distinguishability (**`0.653`**, mean $`\text{AUC}_{\text{adv}} = 0.493`$) and strong class separability (**`0.786`**).
-- By contrast, **DeepSMOTE** collapses toward 1D interpolation edges (**`0.268`**, mean $`d_{\text{int}} = 1.14`$), and **Faithful RAE** exhibits low adversarial fidelity (**`0.099`**, mean $`\text{AUC}_{\text{adv}} = 0.963`$) despite high separability (**`0.910`**).
+Raw per-dataset measurements are recorded in [`results/statistical_analysis/master_9dataset_statistical_suitability_comparison.csv`](results/statistical_analysis/master_9dataset_statistical_suitability_comparison.csv), and normalized radar scores are plotted in [`src/visualization/plot_radar_suitability.py`](src/visualization/plot_radar_suitability.py):
+
+- **M4 (Cosine–Perpendicular)** achieves the highest **Variance Fidelity (`0.743`)** and **Intrinsic Dimensionality (`0.781`, mean $`d_{\text{int}} = 4.31`$)** while maintaining near-chance adversarial distinguishability (**`0.653`**) and strong class separability (**`0.786`**).
+- By contrast, **DeepSMOTE** collapses toward 1D interpolation edges (**`0.268`** intrinsic dimensionality), and **Faithful RAE** exhibits low adversarial fidelity (**`0.099`**) despite high separability (**`0.910`**).
 
 ---
 
@@ -296,17 +302,16 @@ Running the experimental pipelines populates:
 
 ## 16. Limitations
 
-As documented in Section 4.5 of the CASPER paper:
 1. **Encoder dependency:** Performance relies on the quality of the learned latent space $`\mathcal{Z}`$; severe encoder dimensionality collapse or topological folding degrades geometric structure.
 2. **Nearest-neighbour computational complexity:** Exact pairwise $k$-NN search scales quadratically ($`O(N_{\min}^{2} d)`$) and requires approximate nearest-neighbour indexing when scaling to millions of high-dimensional samples.
-3. **Empirical validity of selection policy:** Eq. (28) thresholds ($`\mathrm{COI} \in \lbrace 4\%, 10\% \rbrace`$, $`\mathrm{MNA} = 0.80`$) are derived empirically across the nine evaluated benchmarks rather than proven as universal theoretical bounds.
+3. **Empirical validity of selection policy:** The COI/MNA routing thresholds ($`\mathrm{COI} \in \lbrace 4\%, 10\% \rbrace`$, $`\mathrm{MNA} = 0.80`$) in [`src/evaluation/geometric_characteristics.py`](src/evaluation/geometric_characteristics.py) are derived empirically across the nine evaluated benchmarks rather than proven as universal theoretical bounds.
 
 ---
 
 ## 17. Future Work
 
 - Evaluating CASPER on larger and more diverse visual benchmarks to test generalization of the COI/MNA strategy-routing relationship.
-- Moving from fixed empirical thresholds in Eq. (28) toward a learned strategy-routing policy.
+- Moving from fixed empirical thresholds toward a learned strategy-routing policy.
 - Investigating sensitivity of boundary clearance ($\beta$), redundancy ($\tau_{\text{red}}$), and dispersion ($\varepsilon$) thresholds under label noise.
 - Adopting approximate nearest-neighbour (ANN) indexing to scale neighbourhood search to large datasets.
 
