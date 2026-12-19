@@ -28,6 +28,9 @@ except Exception:
 
 BASE_DIR = os.environ.get("CASPER_ROOT", os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..")))
 EXP22_DIR = os.path.join(BASE_DIR, "experiments", "exp22_balanced_taxonomy_generalization")
+DATA_ROOT = os.environ.get("CASPER_DATA_DIR", os.path.join(BASE_DIR, "datasets"))
+if not os.path.exists(DATA_ROOT) and os.path.exists(os.path.join(BASE_DIR, "dataset")):
+    DATA_ROOT = os.path.join(BASE_DIR, "dataset")
 
 def is_valid_image(path):
     try:
@@ -41,7 +44,7 @@ def build_caltech101_confusable_manifest():
     print("\n[1/2] Indexing Caltech-101 Confusable Classes (Category I: Chairs vs Couches)...")
     ds_dir = os.path.join(EXP22_DIR, "dataset_caltech101", "data")
     os.makedirs(ds_dir, exist_ok=True)
-    raw_cat_base = os.path.join(BASE_DIR, "dataset", "caltech-101", "101_ObjectCategories")
+    raw_cat_base = os.path.join(DATA_ROOT, "caltech-101", "101_ObjectCategories")
 
     rng = random.Random(42)
 
@@ -97,7 +100,7 @@ def build_flowers17_illumination_manifest():
     print("\n[2/2] Indexing Oxford Flowers 17 Directional Taxa (Category II: Yellow Flowers)...")
     ds_dir = os.path.join(EXP22_DIR, "dataset_oxford_flowers17", "data")
     os.makedirs(ds_dir, exist_ok=True)
-    raw_ibc = os.path.join(BASE_DIR, "dataset", "oxford_flowers17", "images_by_class")
+    raw_ibc = os.path.join(DATA_ROOT, "oxford_flowers17", "images_by_class")
 
     rng = random.Random(42)
 

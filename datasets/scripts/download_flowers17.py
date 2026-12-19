@@ -46,7 +46,9 @@ CLASS_NAMES = [
     "pansy"          # 17: 1281 - 1360
 ]
 
-CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
+_DATA_ROOT = os.environ.get("CASPER_DATA_DIR", os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+CURRENT_DIR = os.path.join(_DATA_ROOT, "oxford_flowers17")
+os.makedirs(CURRENT_DIR, exist_ok=True)
 ARCHIVE_PATH = os.path.join(CURRENT_DIR, "17flowers.tgz")
 SPLITS_PATH = os.path.join(CURRENT_DIR, "datasplits.mat")
 RAW_JPG_DIR = os.path.join(CURRENT_DIR, "jpg")

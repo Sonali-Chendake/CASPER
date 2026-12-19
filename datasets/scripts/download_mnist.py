@@ -19,7 +19,9 @@ import urllib3
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+_DATA_ROOT = os.environ.get("CASPER_DATA_DIR", os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+BASE_DIR = os.path.join(_DATA_ROOT, "mnist")
+os.makedirs(BASE_DIR, exist_ok=True)
 
 MIRRORS = [
     "https://ossci-datasets.s3.amazonaws.com/mnist/",

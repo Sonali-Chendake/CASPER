@@ -23,6 +23,9 @@ except Exception:
 
 BASE_DIR = os.environ.get("CASPER_ROOT", os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..")))
 EXP21_DIR = os.path.join(BASE_DIR, "experiments", "exp21_cifar10_eurosat_gtsrb_dinov2")
+DATA_ROOT = os.environ.get("CASPER_DATA_DIR", os.path.join(BASE_DIR, "datasets"))
+if not os.path.exists(DATA_ROOT) and os.path.exists(os.path.join(BASE_DIR, "dataset")):
+    DATA_ROOT = os.path.join(BASE_DIR, "dataset")
 
 def is_valid_image(path):
     try:
@@ -40,13 +43,13 @@ def build_cifar10_manifest():
     ds_dir = os.path.join(EXP21_DIR, "dataset_cifar10", "data")
     os.makedirs(ds_dir, exist_ok=True)
 
-    img_train_dir = os.path.join(BASE_DIR, "dataset", "cifar10", "images", "train")
-    img_test_dir = os.path.join(BASE_DIR, "dataset", "cifar10", "images", "test")
+    img_train_dir = os.path.join(DATA_ROOT, "cifar10", "images", "train")
+    img_test_dir = os.path.join(DATA_ROOT, "cifar10", "images", "test")
     os.makedirs(img_train_dir, exist_ok=True)
     os.makedirs(img_test_dir, exist_ok=True)
 
-    cifar_train_pq = os.path.join(BASE_DIR, "dataset", "cifar10", "train.parquet")
-    cifar_test_pq = os.path.join(BASE_DIR, "dataset", "cifar10", "test.parquet")
+    cifar_train_pq = os.path.join(DATA_ROOT, "cifar10", "train.parquet")
+    cifar_test_pq = os.path.join(DATA_ROOT, "cifar10", "test.parquet")
 
     df_train_raw = pd.read_parquet(cifar_train_pq)
     df_test_raw = pd.read_parquet(cifar_test_pq)
@@ -115,8 +118,8 @@ def build_eurosat_manifest():
     ds_dir = os.path.join(EXP21_DIR, "dataset_eurosat", "data")
     os.makedirs(ds_dir, exist_ok=True)
 
-    forest_dir = os.path.join(BASE_DIR, "dataset", "eurosat", "eurosat", "2750", "Forest")
-    res_dir = os.path.join(BASE_DIR, "dataset", "eurosat", "eurosat", "2750", "Residential")
+    forest_dir = os.path.join(DATA_ROOT, "eurosat", "eurosat", "2750", "Forest")
+    res_dir = os.path.join(DATA_ROOT, "eurosat", "eurosat", "2750", "Residential")
 
     forest_files = sorted([os.path.join(forest_dir, f) for f in os.listdir(forest_dir) if f.lower().endswith(('.jpg', '.jpeg', '.png'))])
     res_files = sorted([os.path.join(res_dir, f) for f in os.listdir(res_dir) if f.lower().endswith(('.jpg', '.jpeg', '.png'))])
@@ -152,13 +155,13 @@ def build_gtsrb_manifest():
     ds_dir = os.path.join(EXP21_DIR, "dataset_gtsrb", "data")
     os.makedirs(ds_dir, exist_ok=True)
 
-    img_train_dir = os.path.join(BASE_DIR, "dataset", "gtsrb", "images", "train")
-    img_test_dir = os.path.join(BASE_DIR, "dataset", "gtsrb", "images", "test")
+    img_train_dir = os.path.join(DATA_ROOT, "gtsrb", "images", "train")
+    img_test_dir = os.path.join(DATA_ROOT, "gtsrb", "images", "test")
     os.makedirs(img_train_dir, exist_ok=True)
     os.makedirs(img_test_dir, exist_ok=True)
 
-    gtsrb_train_pq = os.path.join(BASE_DIR, "dataset", "gtsrb", "train.parquet")
-    gtsrb_test_pq = os.path.join(BASE_DIR, "dataset", "gtsrb", "test.parquet")
+    gtsrb_train_pq = os.path.join(DATA_ROOT, "gtsrb", "train.parquet")
+    gtsrb_test_pq = os.path.join(DATA_ROOT, "gtsrb", "test.parquet")
 
     df_train_raw = pd.read_parquet(gtsrb_train_pq)
     df_test_raw = pd.read_parquet(gtsrb_test_pq)

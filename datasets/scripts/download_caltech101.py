@@ -33,7 +33,9 @@ DATASET_URLS = [
 SPLIT_GDRIVE_ID = "1hyarUivQE36mY6jSomru6Fjd-JzwcCzN"
 SPLIT_GDRIVE_URL = f"https://drive.google.com/uc?id={SPLIT_GDRIVE_ID}&export=download"
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+_DATA_ROOT = os.environ.get("CASPER_DATA_DIR", os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+BASE_DIR = os.path.join(_DATA_ROOT, "caltech-101")
+os.makedirs(BASE_DIR, exist_ok=True)
 ZIP_PATH = os.path.join(BASE_DIR, "caltech-101.zip")
 SPLIT_JSON_PATH = os.path.join(BASE_DIR, "split_zhou_Caltech101.json")
 CATEGORIES_DIR = os.path.join(BASE_DIR, "101_ObjectCategories")

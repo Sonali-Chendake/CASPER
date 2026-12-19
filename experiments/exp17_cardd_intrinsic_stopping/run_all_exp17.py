@@ -27,11 +27,11 @@ def run_script(script_name, desc):
     print(f"[SUCCESS] {script_name} finished in {elapsed:.2f}s.")
 
 if __name__ == "__main__":
+    run_script("run_experiment_17_pipeline.py", "Core M1-M4 Intrinsic Geometry Stopping Pipeline")
     run_script("generate_combined_scatter_and_distribution.py", "Combined Scatter and Distribution Plots")
     run_script("plot_experiment_17_visuals.py", "Publication Visual Plots Suite")
     run_script("evaluate_mentor_requirements_exp17.py", "Mentor 5 Validation Requirements Suite")
     run_script("generate_all_images_and_strips_exp17.py", "All-Methods Photorealistic Image & Provenance Strip Synthesis")
-    run_script("build_master_experiment_17_presentation.py", "21-Slide Master PowerPoint Presentation")
     print("\n" + "#" * 90)
     print("EXPERIMENT 17 WORKFLOW FULLY COMPLETED!")
     print("#" * 90)

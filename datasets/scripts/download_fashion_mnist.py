@@ -20,7 +20,9 @@ import urllib3
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+_DATA_ROOT = os.environ.get("CASPER_DATA_DIR", os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+BASE_DIR = os.path.join(_DATA_ROOT, "fashion_mnist")
+os.makedirs(BASE_DIR, exist_ok=True)
 
 MIRRORS = [
     "http://fashion-mnist.s3-website.eu-central-1.amazonaws.com/",

@@ -188,13 +188,17 @@ def main():
     encoder.load_state_dict(torch.load(ckpt_path, map_location=device))
     log("Successfully loaded pretrained DeepSMOTE Encoder (bst_enc.pth).")
 
+    data_root = os.environ.get("CASPER_DATA_DIR", os.path.join(BASE_DIR, "datasets"))
+    if not os.path.exists(data_root) and os.path.exists(os.path.join(BASE_DIR, "dataset")):
+        data_root = os.path.join(BASE_DIR, "dataset")
+
     # 2. Process MNIST
-    mnist_dir = os.path.join(BASE_DIR, "dataset", "mnist")
+    mnist_dir = os.path.join(data_root, "mnist")
     X_mnist_train, y_mnist_train, _, _ = prepare_dataset("MNIST", mnist_dir, PAPER_COUNTS, seed=42)
     extract_embeddings("MNIST", X_mnist_train, y_mnist_train, encoder, device)
 
     # 3. Process Fashion-MNIST
-    fashion_dir = os.path.join(BASE_DIR, "dataset", "fashion_mnist")
+    fashion_dir = os.path.join(data_root, "fashion_mnist")
     X_fash_train, y_fash_train, _, _ = prepare_dataset("Fashion-MNIST", fashion_dir, PAPER_COUNTS, seed=42)
     extract_embeddings("Fashion-MNIST", X_fash_train, y_fash_train, encoder, device)
 

@@ -4,6 +4,8 @@
 
 > **CASPER: Cosine-Adaptive Synthetic sampling with PERpendicular exploration**
 
+> **New to this repository?** Start with the step-by-step **[How to Use & Reproduce Results Guide](HOW_TO_USE.md)** (covers dataset downloads, 2-minute quick test, and exact reproduction order).
+
 ![CASPER 4-Stage Framework](results/figures/fig01_casper_teaser_framework.png)
 
 ---

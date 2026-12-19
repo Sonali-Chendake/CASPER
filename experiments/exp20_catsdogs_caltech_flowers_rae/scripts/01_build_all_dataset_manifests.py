@@ -19,6 +19,9 @@ except Exception:
 
 BASE_DIR = os.environ.get("CASPER_ROOT", os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..")))
 EXP20_DIR = os.path.join(BASE_DIR, "experiments", "exp20_catsdogs_caltech_flowers_rae")
+DATA_ROOT = os.environ.get("CASPER_DATA_DIR", os.path.join(BASE_DIR, "datasets"))
+if not os.path.exists(DATA_ROOT) and os.path.exists(os.path.join(BASE_DIR, "dataset")):
+    DATA_ROOT = os.path.join(BASE_DIR, "dataset")
 
 def is_valid_image(path):
     try:
@@ -31,8 +34,8 @@ def is_valid_image(path):
 def build_cats_dogs_manifest():
     print("\n[1/3] Indexing Dataset 1: Kaggle Cats & Dogs...")
     ds_dir = os.path.join(EXP20_DIR, "dataset_kaggle_cats_dogs", "data")
-    raw_dog_dir = os.path.join(BASE_DIR, "dataset", "kagglecatsanddogs_5340", "PetImages", "Dog")
-    raw_cat_dir = os.path.join(BASE_DIR, "dataset", "kagglecatsanddogs_5340", "PetImages", "Cat")
+    raw_dog_dir = os.path.join(DATA_ROOT, "kagglecatsanddogs_5340", "PetImages", "Dog")
+    raw_cat_dir = os.path.join(DATA_ROOT, "kagglecatsanddogs_5340", "PetImages", "Cat")
 
     rng = random.Random(42)
 
@@ -86,7 +89,7 @@ def build_cats_dogs_manifest():
 def build_caltech_manifest():
     print("\n[2/3] Indexing Dataset 2: Caltech-101 (Option A Super-Categories)...")
     ds_dir = os.path.join(EXP20_DIR, "dataset_caltech101", "data")
-    raw_cat_base = os.path.join(BASE_DIR, "dataset", "caltech-101", "101_ObjectCategories")
+    raw_cat_base = os.path.join(DATA_ROOT, "caltech-101", "101_ObjectCategories")
 
     rng = random.Random(42)
 
@@ -146,7 +149,7 @@ def build_caltech_manifest():
 def build_flowers_manifest():
     print("\n[3/3] Indexing Dataset 3: Oxford Flowers 17 (Single Species Scaled)...")
     ds_dir = os.path.join(EXP20_DIR, "dataset_oxford_flowers17", "data")
-    raw_ibc = os.path.join(BASE_DIR, "dataset", "oxford_flowers17", "images_by_class")
+    raw_ibc = os.path.join(DATA_ROOT, "oxford_flowers17", "images_by_class")
 
     species_config = [
         {"id": 0, "name": "sunflower", "dir": "10_sunflower", "n_train": 60, "n_test": 15},
