@@ -27,8 +27,7 @@ Repository containing the official code, experimental pipelines, documentation, 
 15. [Troubleshooting](#15-troubleshooting)
 16. [Limitations](#16-limitations)
 17. [Future Work](#17-future-work)
-18. [Citation](#18-citation)
-19. [License](#19-license)
+18. [License](#18-license)
 
 ---
 
