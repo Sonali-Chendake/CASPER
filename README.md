@@ -314,23 +314,9 @@ As outlined in Section 5 of the CASPER paper:
 - Investigating sensitivity of boundary clearance ($\beta$), redundancy ($\tau_{\text{red}}$), and dispersion ($\varepsilon$) thresholds under label noise.
 - Adopting approximate nearest-neighbour (ANN) indexing to scale neighbourhood search to large datasets.
 
----
-
-## 18. Citation
-
-If you use this codebase or research artifacts, please cite the repository via [`CITATION.cff`](CITATION.cff):
-
-```bibtex
-@misc{casper2026sdp,
-  title  = {CASPER: Cosine-Adaptive Synthetic sampling with PERpendicular exploration},
-  year   = {2026},
-  url    = {https://github.com/Sonali-Chendake/CASPER},
-  note   = {Senior Design Project research codebase and manuscript (unpublished)}
-}
-```
 
 ---
 
-## 19. License
+## 18. License
 
 This project's source code and documentation are released under the **MIT License** — see [`LICENSE`](LICENSE). Third-party benchmark datasets and pretrained models remain subject to their respective upstream licenses (detailed in [`datasets/README.md`](datasets/README.md)).
