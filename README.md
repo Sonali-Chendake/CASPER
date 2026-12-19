@@ -303,7 +303,6 @@ As documented in Section 4.5 of the CASPER paper:
 
 ## 17. Future Work
 
-As outlined in Section 5 of the CASPER paper:
 - Evaluating CASPER on larger and more diverse visual benchmarks to test generalization of the COI/MNA strategy-routing relationship.
 - Moving from fixed empirical thresholds in Eq. (28) toward a learned strategy-routing policy.
 - Investigating sensitivity of boundary clearance ($\beta$), redundancy ($\tau_{\text{red}}$), and dispersion ($\varepsilon$) thresholds under label noise.
