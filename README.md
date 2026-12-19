@@ -296,9 +296,13 @@ Running the experimental pipelines populates:
 ## 16. Limitations
 
 As documented in Section 4.5 of the CASPER paper:
-1. **Encoder dependency:** Performance relies on the quality of the learned latent space $`\mathcal{Z}`$; severe encoder dimensionality collapse or topological folding degrades geometric structure.
-2. **Nearest-neighbour computational complexity:** Exact pairwise $k$-NN search scales quadratically (`O(N_min² d)`) and requires approximate nearest-neighbour indexing when scaling to millions of high-dimensional samples.
-3. **Empirical validity of selection policy:** Eq. (28) thresholds (`COI ∈ {4%, 10%}`, `MNA = 0.80`) are derived empirically across the nine evaluated benchmarks rather than proven as universal theoretical bounds.
+\begin{enumerate}
+    \item \textbf{Encoder dependency:} Performance relies on the quality of the learned latent space $\mathcal{Z}$; severe encoder dimensionality collapse or topological folding degrades geometric structure.
+
+    \item \textbf{Nearest-neighbour computational complexity:} Exact pairwise $k$-NN search scales quadratically ($O(N_{\min}^{2}d)$) and requires approximate nearest-neighbour indexing when scaling to millions of high-dimensional samples.
+
+    \item \textbf{Empirical validity of selection policy:} Eq.~(28) thresholds ($\mathrm{COI} \in \{4\%, 10\%\}$, $\mathrm{MNA} = 0.80$) are derived empirically across the nine evaluated benchmarks rather than proven as universal theoretical bounds.
+\end{enumerate}
 
 ---
 
