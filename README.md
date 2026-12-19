@@ -1,6 +1,6 @@
 # CASPER: Cosine-Adaptive Synthetic sampling with PERpendicular exploration
 
-Repository containing the official code, experimental pipelines, documentation, verified result tables, and publication figures for the research paper:
+
 
 > **CASPER: Cosine-Adaptive Synthetic sampling with PERpendicular exploration**
 
@@ -33,7 +33,7 @@ Repository containing the official code, experimental pipelines, documentation, 
 
 ## 1. Project Title
 
-**CASPER: Cosine-Adaptive Synthetic sampling with PERpendicular exploration**
+**Geometry-Guided Synthetic Sample Generation for Imbalanced Learning**
 
 ---
 
