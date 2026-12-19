@@ -64,25 +64,25 @@ Conventional oversampling methods such as SMOTE, Borderline-SMOTE, ADASYN, DeepS
 
 ## 4. Proposed Methodology
 
-Given minority seed $z_i \in \mathcal{S}_c$ and a randomly sampled intra-class neighbour $z_j \in \mathcal{N}_k(z_i)$ ($k = \min(5, N_{\text{real}}^{(c)} - 1)$, $z_i \notin \mathcal{N}_k(z_i)$), CASPER evaluates four geometric operators:
+Given minority seed $`z_i \in \mathcal{S}_c`$ and a randomly sampled intra-class neighbour $`z_j \in \mathcal{N}_k(z_i)`$ ($`k = \min(5, N_{\text{real}}^{(c)} - 1)`$, $`z_i \notin \mathcal{N}_k(z_i)`$), CASPER evaluates four geometric operators:
 
 ![Four Geometric Sample Generation Strategies](results/figures/fig04_four_geometric_strategies.png)
 
 | Method | Role | Neighbour Selection | Synthesis Operator | Geometric Intuition |
 | :--- | :--- | :--- | :--- | :--- |
-| **M1: Euclidean** | Comparison baseline | Euclidean distance $d(z_i, z_j) = \|z_i - z_j\|_2$ | $z_{\text{syn}} = z_i + \lambda(z_j - z_i)$ | Stays strictly inside the local convex hull chord; safest under severe boundary overlap. |
-| **M2: Cosine** | Comparison strategy | Cosine similarity $s(z_i, z_j) = \frac{z_i^T z_j}{\|z_i\|_2 \|z_j\|_2}$ | $z_{\text{syn}} = z_i + \lambda(z_j - z_i)$ *(or SLERP arc)* | Aligns samples by angular direction rather than magnitude; suited to illumination-varying directional manifolds. |
-| **M3: Perpendicular** | Comparison strategy | Euclidean $k$-NN | $z_{\text{syn}} = z_i + \lambda \|z_j - z_i\|_2 \frac{\Delta z}{\|\Delta z\|_2}$ via Gram–Schmidt orthogonalization of $v = z_j - z_i$ | Explores orthogonal directions perpendicular to $z_i$, expanding support volume beyond repeated 1D chords. |
-| **M4: Cosine–Perpendicular** | **Proposed combined strategy** | Cosine similarity $k$-NN | $z_{\text{syn}} = z_i + \lambda(z_j - z_i) + \alpha \|z_j - z_i\|_2 \frac{\Delta z}{\|\Delta z\|_2}$, $\alpha \sim \mathcal{N}(0, 0.10^2)$ clipped to $[-0.25, 0.25]$ | Traverses angularly aligned minority paths while adding controlled transverse variation along continuous ribbon-like manifolds. |
+| **M1: Euclidean** | Comparison baseline | Euclidean distance $`d(z_i, z_j) = \lVert z_i - z_j \rVert_2`$ | $`z_{\text{syn}} = z_i + \lambda(z_j - z_i)`$ | Stays strictly inside the local convex hull chord; safest under severe boundary overlap. |
+| **M2: Cosine** | Comparison strategy | Cosine similarity $`s(z_i, z_j) = \frac{z_i^T z_j}{\lVert z_i \rVert_2 \lVert z_j \rVert_2}`$ | $`z_{\text{syn}} = z_i + \lambda(z_j - z_i)`$ *(or SLERP arc)* | Aligns samples by angular direction rather than magnitude; suited to illumination-varying directional manifolds. |
+| **M3: Perpendicular** | Comparison strategy | Euclidean $k$-NN | $`z_{\text{syn}} = z_i + \lambda \lVert z_j - z_i \rVert_2 \frac{\Delta z}{\lVert \Delta z \rVert_2}`$ via Gram–Schmidt orthogonalization of $`v = z_j - z_i`$ | Explores orthogonal directions perpendicular to $z_i$, expanding support volume beyond repeated 1D chords. |
+| **M4: Cosine–Perpendicular** | **Proposed combined strategy** | Cosine similarity $k$-NN | $`z_{\text{syn}} = z_i + \lambda(z_j - z_i) + \alpha \lVert z_j - z_i \rVert_2 \frac{\Delta z}{\lVert \Delta z \rVert_2}`$, $`\alpha \sim \mathcal{N}(0, 0.10^2)`$ clipped to `[-0.25, 0.25]` | Traverses angularly aligned minority paths while adding controlled transverse variation along continuous ribbon-like manifolds. |
 
-Each generated candidate $z_{\text{cand}}$ is validated by:
-- **Gate A (Boundary Clearance):** $M(z_{\text{cand}}) \ge \beta \min(M(z_i), M(z_j))$ with $\beta = 0.92$, where $M(z)$ is minimum distance to opposing-class training samples.
-- **Gate B (Redundancy Filtering):** $R(z_{\text{cand}}) < \tau_{\text{red}}$, where $\tau_{\text{red}} = Q_{0.95}$ of pairwise intra-class real minority cosine similarities, preventing near-duplicates against $\mathcal{S}_c \cup \mathcal{S}_{\text{syn}}^{(c)}$.
+Each generated candidate $`z_{\text{cand}}`$ is validated by:
+- **Gate A (Boundary Clearance):** $`M(z_{\text{cand}}) \ge \beta \min(M(z_i), M(z_j))`$ with $`\beta = 0.92`$, where $`M(z)`$ is minimum distance to opposing-class training samples.
+- **Gate B (Redundancy Filtering):** $`R(z_{\text{cand}}) < \tau_{\text{red}}`$, where $`\tau_{\text{red}} = Q_{0.95}`$ of pairwise intra-class real minority cosine similarities, preventing near-duplicates against $`\mathcal{S}_c \cup \mathcal{S}_{\text{syn}}^{(c)}`$.
 
 Generation stops automatically via a **3-tier controller**:
-- **Level 1 (Acceptance Decay):** Deactivate seed $z_i$ when its moving-average acceptance rate $\bar{A}_i(t)$ over $W=3$ batches ($B=20$ attempts/batch) drops below $\alpha_{\min} = 0.15$.
-- **Level 2 (Dispersion Stabilization):** Deactivate seed $z_i$ when local pairwise dispersion change $|D_i(t) - D_i(t-1)| < 10^{-4}$.
-- **Level 3 (Global Limits):** $T_{\max}(c) = \max(2000, 15(N_{\text{maj}} - N_{\text{real}}^{(c)}))$, $N_{\text{syn}}^{(c)} \le \min(3N_{\text{real}}^{(c)}, N_{\text{maj}} - N_{\text{real}}^{(c)})$, or all seeds deactivated.
+- **Level 1 (Acceptance Decay):** Deactivate seed $`z_i`$ when its moving-average acceptance rate $`\bar{A}_i(t)`$ over $`W=3`$ batches ($`B=20`$ attempts/batch) drops below $`\alpha_{\min} = 0.15`$.
+- **Level 2 (Dispersion Stabilization):** Deactivate seed $`z_i`$ when local pairwise dispersion change $`|D_i(t) - D_i(t-1)| < 10^{-4}`$.
+- **Level 3 (Global Limits):** $`T_{\max}(c) = \max(2000, 15(N_{\text{maj}} - N_{\text{real}}^{(c)}))`$, $`N_{\text{syn}}^{(c)} \le \min(3N_{\text{real}}^{(c)}, N_{\text{maj}} - N_{\text{real}}^{(c)})`$, or all seeds deactivated.
 
 For full mathematical derivations, see [`docs/methodology.md`](docs/methodology.md).
 
@@ -204,7 +204,7 @@ All default hyperparameters are stored in [`config/default_config.json`](config/
 - **Perpendicular offset (M4):** $\alpha \sim \mathcal{N}(0, 0.10^2)$ clipped to $[-0.25, 0.25]$.
 - **Gate A boundary clearance:** $\beta = 0.92$ (note: `0.88` in vectorized Exp 20/21 scripts).
 - **Gate B redundancy threshold:** $\tau_{\text{red}} = Q_{0.95}$ of intra-class real minority cosine similarities.
-- **Stopping controller:** batch size $B = 20$, sliding window $W = 3$, $\alpha_{\min} = 0.15$, dispersion tolerance $\varepsilon = 10^{-4}$, multiplier bound $3 N_{\text{real}}^{(c)}$, attempt ceiling $\max(2000, 15(N_{\text{maj}} - N_{\text{real}}^{(c)}))$.
+- **Stopping controller:** batch size $`B = 20`$, sliding window $`W = 3`$, $`\alpha_{\min} = 0.15`$, dispersion tolerance $`\varepsilon = 10^{-4}`$, multiplier bound $`3 N_{\text{real}}^{(c)}`$, attempt ceiling $`\max(2000, 15(N_{\text{maj}} - N_{\text{real}}^{(c)}))`$.
 - **Multi-seed evaluation:** `{42, 100, 2024}`.
 
 ---
@@ -246,16 +246,16 @@ All default hyperparameters are stored in [`config/default_config.json`](config/
 
 Experiment 23 (`experiments/exp23_statistical_suitability/`) evaluates synthetic data quality across all 9 datasets using five normalized `[0, 1]` suitability dimensions (higher = better suitability; `0.75–1.00` denotes high suitability):
 
-1. **Variance Fidelity ($F = \bar{s}^2_{\text{syn}} / \bar{s}^2_{\text{orig}}$):** Measures preservation of original minority feature variance (target $F \in [0.80, 1.25]$, ideal $1.00$).
-2. **Intrinsic Dimensionality ($d_{\text{int}}$ via TwoNN):** Estimates manifold dimensionality explored by synthetic samples ($d_{\text{int}} > 4.0$ preferred; values near $1.0$ indicate 1D collapse).
-3. **Drift Stability (Population Stability Index, PSI):** Measures feature distribution shift relative to real minority data ($\mathrm{PSI} < 0.10$ negligible; $> 0.25$ significant drift).
-4. **Adversarial Fidelity ($\text{AUC}_{\text{adv}}$):** Two-sample Random Forest distinguishability between real and synthetic minority samples ($\text{AUC} \approx 0.50$ ideal indistinguishability).
-5. **Class Separability (Fisher Discriminant Ratio $F_1$):** Measures inter-class separation between majority and minority representations.
+1. **Variance Fidelity ($`F = \bar{s}^2_{\text{syn}} / \bar{s}^2_{\text{orig}}`$):** Measures preservation of original minority feature variance (target $`F \in [0.80, 1.25]`$, ideal `1.00`).
+2. **Intrinsic Dimensionality ($`d_{\text{int}}`$ via TwoNN):** Estimates manifold dimensionality explored by synthetic samples ($`d_{\text{int}} > 4.0`$ preferred; values near `1.0` indicate 1D collapse).
+3. **Drift Stability (Population Stability Index, PSI):** Measures feature distribution shift relative to real minority data ($`\mathrm{PSI} < 0.10`$ negligible; $`> 0.25`$ significant drift).
+4. **Adversarial Fidelity ($`\text{AUC}_{\text{adv}}`$):** Two-sample Random Forest distinguishability between real and synthetic minority samples ($`\text{AUC} \approx 0.50`$ ideal indistinguishability).
+5. **Class Separability (Fisher Discriminant Ratio $`F_1`$):** Measures inter-class separation between majority and minority representations.
 
 ![Cross-Dataset Statistical Suitability Radar Profile](results/figures/fig13_statistical_suitability_radar.png)
 
-- **M4 (Cosine–Perpendicular)** achieves the highest **Variance Fidelity (`0.743`)** and **Intrinsic Dimensionality (`0.781`, mean $d_{\text{int}} = 4.31$)** while maintaining near-chance adversarial distinguishability (**`0.653`**, mean $\text{AUC}_{\text{adv}} = 0.493$) and strong class separability (**`0.786`**).
-- By contrast, **DeepSMOTE** collapses toward 1D interpolation edges (**`0.268`**, mean $d_{\text{int}} = 1.14$), and **Faithful RAE** exhibits low adversarial fidelity (**`0.099`**, mean $\text{AUC}_{\text{adv}} = 0.963$) despite high separability (**`0.910`**).
+- **M4 (Cosine–Perpendicular)** achieves the highest **Variance Fidelity (`0.743`)** and **Intrinsic Dimensionality (`0.781`, mean $`d_{\text{int}} = 4.31`$)** while maintaining near-chance adversarial distinguishability (**`0.653`**, mean $`\text{AUC}_{\text{adv}} = 0.493`$) and strong class separability (**`0.786`**).
+- By contrast, **DeepSMOTE** collapses toward 1D interpolation edges (**`0.268`**, mean $`d_{\text{int}} = 1.14`$), and **Faithful RAE** exhibits low adversarial fidelity (**`0.099`**, mean $`\text{AUC}_{\text{adv}} = 0.963`$) despite high separability (**`0.910`**).
 
 ---
 
@@ -296,9 +296,9 @@ Running the experimental pipelines populates:
 ## 16. Limitations
 
 As documented in Section 4.5 of the CASPER paper:
-1. **Encoder dependency:** Performance relies on the quality of the learned latent space $\mathcal{Z}$; severe encoder dimensionality collapse or topological folding degrades geometric structure.
-2. **Nearest-neighbour computational complexity:** Exact pairwise $k$-NN search scales quadratically ($O(N_{\min}^2 d)$) and requires approximate nearest-neighbour indexing when scaling to millions of high-dimensional samples.
-3. **Empirical validity of selection policy:** Eq. (28) thresholds ($\text{COI} \in \{4\%, 10\%\}$, $\text{MNA} = 0.80$) are derived empirically across the nine evaluated benchmarks rather than proven as universal theoretical bounds.
+1. **Encoder dependency:** Performance relies on the quality of the learned latent space $`\mathcal{Z}`$; severe encoder dimensionality collapse or topological folding degrades geometric structure.
+2. **Nearest-neighbour computational complexity:** Exact pairwise $k$-NN search scales quadratically (`O(N_min² d)`) and requires approximate nearest-neighbour indexing when scaling to millions of high-dimensional samples.
+3. **Empirical validity of selection policy:** Eq. (28) thresholds (`COI ∈ {4%, 10%}`, `MNA = 0.80`) are derived empirically across the nine evaluated benchmarks rather than proven as universal theoretical bounds.
 
 ---
 
